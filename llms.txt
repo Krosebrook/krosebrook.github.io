@@ -2,11 +2,15 @@
 
 > Builder in Chicago, IL (Abstrekkt / Loxihart). AI tools, checked against real work.
 
+## Non-technical quick start
+
+- [Claude Duet 7-Day Starter Runbook](https://krosebrook.github.io/duet.html): Plain-English setup guide for Claude Duet Pro trials plus no-terminal skill ZIP upload instructions.
+
 ## Canonical repositories
 
-- [Loxihart Toolchest (Skill Foundry)](https://github.com/Krosebrook/loxihart-skills): Claude Code plugin marketplace housing 99 first-party skills across five domain plugins.
-- [Loxihart Ballast (Cadence Packs)](https://github.com/Krosebrook/augmentor-packs): 15 coaching and verification packs plus 5 stdio MCP tool add-ons.
-- [Civic Compass (Reality Lens v3.0)](https://github.com/Krosebrook/navigating-ai-reality-plugin): Production Claude plugin and 11-tool stateless Streamable HTTP / stdio MCP 2025.11 server.
+- [Loxihart Toolchest (Skill Foundry)](https://github.com/Krosebrook/loxihart-skills): Claude Code plugin marketplace housing 99 first-party skills across five domain plugins (plus 99 GUI-safe portable mirrors).
+- [Loxihart Ballast (Cadence Packs)](https://github.com/Krosebrook/augmentor-packs): 15 coaching and verification packs (99 non-developer skills buildable as standalone Claude.ai / Duet ZIPs via `scripts/build_web_zips.py`) plus 5 local stdio MCP tool add-ons.
+- [Civic Compass (Reality Lens v3.0)](https://github.com/Krosebrook/navigating-ai-reality-plugin): Production Claude plugin, standalone Claude.ai / Duet web ZIP builder (`scripts/build_web_zip.py`), and 11-tool stateless Streamable HTTP / stdio MCP 2025.11 server.
 - [Loxihart Ratchet (Pawl Ledger)](https://github.com/Krosebrook/loxihart-ratchet): Checkpoint-driven AI coding workflow with a local git evidence ledger.
 
 ## Governance and developer tooling
@@ -18,8 +22,9 @@
 
 ## Interface guides
 
-GUI covers web, desktop, mobile and IDE panels. CLI covers local and remote terminals. Verify capabilities in the active runtime.
+GUI covers web, desktop, mobile, Claude Duet, and IDE panels. CLI covers local and remote terminals. Verify capabilities in the active runtime.
 
+- [Claude Duet Starter Runbook](https://krosebrook.github.io/duet.html)
 - [Toolchest GUI](https://github.com/Krosebrook/loxihart-skills/blob/main/access/GUI.md)
 - [Toolchest CLI](https://github.com/Krosebrook/loxihart-skills/blob/main/access/CLI.md)
 - [Augmentor Packs GUI](https://github.com/Krosebrook/augmentor-packs/blob/main/access/GUI.md)
