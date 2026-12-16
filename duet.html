@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Claude Duet 7-Day Starter Runbook · Kyle (Loxihart &amp; Abstrekkt)</title>
-  <meta name="description" content="Plain-English setup runbook for Claude Duet 7-day Pro trials plus no-terminal ZIP skill uploads from Augmentor Packs and Reality Lens.">
+  <meta name="description" content="Plain-English onboarding interview prompt, smart 7-day Pro usage plan, and 1-click starter skill downloads for Claude Duet guests.">
   <link rel="canonical" href="https://krosebrook.github.io/duet.html">
   <style>
     :root {
@@ -28,12 +28,22 @@
     }
     a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
     a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-    header, main, footer { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--accent);
+      color: #090c10;
+      padding: 8px 14px;
+      font-weight: 700;
+    }
+    .skip-link:focus { left: 12px; z-index: 10; }
+    header, main, footer { max-width: 920px; margin: 0 auto; padding: 0 24px; }
     header { padding-top: 48px; padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
     main { padding: 32px 24px 56px; }
-    h1 { margin: 0 0 10px; font-size: 2rem; line-height: 1.2; }
+    h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1.2; }
     h2 { margin: 36px 0 12px; font-size: 1.35rem; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
-    h3 { margin: 24px 0 8px; font-size: 1.05rem; }
+    h3 { margin: 22px 0 8px; font-size: 1.05rem; }
     p, li { color: var(--ink); }
     .muted { color: var(--muted); }
     .card {
@@ -43,6 +53,18 @@
       padding: 18px 20px;
       margin: 16px 0;
     }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #090c10;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: 0.92; }
     pre {
       background: var(--code-bg);
       border: 1px solid var(--rule);
@@ -53,73 +75,160 @@
       font-size: 0.92rem;
     }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; margin-top: 12px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
     footer { padding: 24px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header>
     <p class="muted"><a href="https://krosebrook.github.io/">Back to Open-Source Index</a></p>
     <h1>Claude Duet 7-Day Starter Runbook</h1>
-    <p class="muted">Plain-English setup guide for everyday users redeeming a 7-day Claude Pro guest pass, with optional no-terminal skill ZIPs.</p>
+    <p class="muted">Plain-English setup for everyday users redeeming a 7-day Claude Pro guest pass. No coding, no terminal, and 1-click starter skill downloads.</p>
   </header>
 
-  <main>
+  <main id="main-content">
     <section>
       <h2>Before You Start (2 Minutes)</h2>
       <ol>
         <li><strong>Redeem your pass</strong> on a Claude account that has never had a paid plan or previous free trial. Anthropic requires a card at signup and auto-renews at $20/month after day 7 unless you cancel.</li>
-        <li><strong>Set a Day 6 reminder</strong> ("Decide on Claude Pro") so the renewal never catches you off guard.</li>
-        <li><strong>Open Claude Duet</strong> using the standalone Claude Duet app (iPhone, Android, or Mac) or on the web at <a href="https://claude.ai/duet">claude.ai/duet</a>.</li>
+        <li><strong>Set a Day 6 phone reminder</strong> ("Decide on Claude Pro") so the renewal never surprises you.</li>
+        <li><strong>Open Claude Duet</strong> in the standalone Claude Duet app (iPhone, Android, or Mac) or on the web at <a href="https://claude.ai/duet">claude.ai/duet</a>. Turn on <strong>Notifications</strong> so Duet can ping you when a draft or approval card is ready.</li>
       </ol>
     </section>
 
     <section>
-      <h2>Step 1: Connect Only Two Apps First</h2>
-      <p>Claude Duet inherits any apps, memory, and skills already connected to your Claude account. Start with <strong>Email</strong> and <strong>Calendar</strong> only, and turn on <strong>Notifications</strong> so Duet can reach you when a task is ready or needs approval. Wait until day 5 before adding Drive or other tools.</p>
+      <h2>Step 1: Let Duet Interview You First (Day 1)</h2>
+      <p>Do not guess which apps to connect or leave Duet half-empty for most of your free week. Paste this single prompt into your main Duet thread on Day 1. It tells Duet to interview you one question at a time, set up only the tools you actually live in, protect your Pro usage cap, and give you one real time-saving win in the first 15 minutes:</p>
+      <pre>I am on a 7-day Claude Pro trial and want to get real value out of Claude Duet without wasting my usage limit. Interview me one question at a time (keep it short and plain English, no tech jargon):
+
+1. Ask which everyday tools I actually use (email, calendar, Google Drive or OneDrive, notes, docs, or chat) and how comfortable I feel connecting them today (if I prefer to start cautious, offer a read-only 1-app start or a pasted sample first).
+2. Ask what 2 repetitive tasks eat up the most time in my week.
+3. Ask how familiar I am with AI tools so you match my pace.
+
+After those 3 answers, do two things:
+- Recommend the exact 2 or 3 apps I should connect right now (do not make me wait days if Drive, Calendar, or Email will actually help me today).
+- Help me finish one real, useful task right away so I see how Duet works.
+
+Save these permanent rules for my 7-day trial:
+- Draft-only safety: Never send an email, invite, or message, delete a file, share a document, or spend money without showing me an approval card first.
+- Protect my Pro usage limit: Give me one morning brief at 8:00 AM with my top 3 priorities and today's calendar. Do not run frequent background polling or hourly inbox checks unless I explicitly ask. Keep quick one-off questions light and save heavy multi-step runs for tasks I actually ask for.</pre>
     </section>
 
     <section>
-      <h2>Step 2: Paste Your Ground Rules</h2>
-      <p>Paste this into your main Duet thread right away (you can edit rules anytime under <strong>Settings &gt; Rules</strong>):</p>
-      <pre>Before we start, here are my rules:
-1. Send me one morning brief at 8:00 AM with my top 3 priorities and today's calendar.
-2. Never send an email, invite, or message without my explicit approval. Draft replies for me to review instead.
-3. Only interrupt me during the day if a meeting time changes or a deadline moves. Everything else can wait for the morning brief.</pre>
-    </section>
-
-    <section>
-      <h2>Step 3: Check Context and Run One Safe Task</h2>
-      <ol>
-        <li>Ask: <em>"What do you know about my week so far, and what looks like my top priority?"</em> Correct anything it misreads right away.</li>
-        <li>Give it one prep job: <em>"Look at my calendar for tomorrow, check related emails, and put a short prep brief in my Make tab."</em> Finished files appear in the <strong>Make</strong> tab; shared to-dos appear in <strong>Tasks</strong>.</li>
-      </ol>
-    </section>
-
-    <section>
-      <h2>Step 4: Safety and Usage Controls</h2>
-      <ul>
-        <li><strong>Approval cards</strong>: Always verify recipient, attachment, and amount on the approval card itself before approving.</li>
-        <li><strong>Cloud browser takeover</strong>: For sites without a connector, Duet uses a cloud browser you can watch and take over at any time.</li>
-        <li><strong>Pro usage pool</strong>: Background checks count toward standard Claude Pro limits. Check <strong>Settings &gt; Usage</strong> mid-week and ask Duet to check less often if needed.</li>
-        <li><strong>Pause or turn off</strong>: Open <strong>Settings &gt; Pause all scheduled tasks</strong> to take a break, or <strong>Turn off Claude Duet &gt; Delete data</strong> to wipe its workspace.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Optional: Add Starter Skills (No Terminal Required)</h2>
+      <h2>Step 2: How to Get Maximum Value Out of All 7 Days</h2>
       <div class="card">
-        <p>Claude Duet automatically inherits custom skills uploaded to your Claude account. Start with 3 to 5 skills so Pro usage and auto-triggering stay predictable:</p>
-        <ol>
-          <li>Open <strong>Settings &gt; Capabilities</strong> in Claude and turn on <strong>Create and edit files</strong> (Code execution).</li>
-          <li>Open <strong>Customize &gt; Skills</strong>, click <strong>+ Add &gt; Upload skill</strong>, and upload a standalone <code>.zip</code> skill file.</li>
-          <li>Toggle the skill on.</li>
-        </ol>
-        <p>Starter guides and ZIP build instructions:</p>
+        <p><strong>Important about Pro usage limits:</strong> Your 7-day guest pass puts you on standard Claude Pro limits, and Duet background checks share that same usage pool with regular Claude chat. Frequent background polling drains limits fast; intentional on-demand tasks stretch your week much further.</p>
         <ul>
-          <li><a href="https://github.com/Krosebrook/augmentor-packs/blob/main/access/GUI.md">Augmentor Packs GUI Guide</a> (99 non-developer coaching skills across 13 role packs, including the 4-skill beginner starter set: <code>first-week-tour</code>, <code>question-coach</code>, <code>answer-checking</code>, <code>privacy-basics</code>).</li>
-          <li><a href="https://github.com/Krosebrook/navigating-ai-reality-plugin/blob/main/access/GUI.md">Reality Lens GUI Guide</a> (plain-English scam checks, brain-fry guard, career shield, and reality checks).</li>
+          <li><strong>Day 1 (15 minutes):</strong> Run the interview prompt above, connect the 2 to 3 everyday tools you actually use (Email, Calendar, plus Drive or Docs right away if your work lives there), and complete one real task (like tomorrow's meeting prep brief in your <strong>Make</strong> tab).</li>
+          <li><strong>Days 2 to 4 (Peak Value, Low Waste):</strong> Keep your single 8:00 AM morning brief, then trigger <strong>on-demand</strong> multi-step tasks when you need them: inbox triage drafts, trip or event plans, appointment prep, or summarizing long documents. Use regular Claude chat for quick one-off questions so your Duet pool stays fresh.</li>
+          <li><strong>Days 5 to 6 (Test 1 Routine + Decide):</strong> If you want to test one recurring background check (like a Friday weekly wrap-up), turn it on now. Check <strong>Settings &gt; Usage</strong>, save or export anything useful from your <strong>Make</strong> tab, and decide on Day 6 whether to keep Pro or cancel before renewal.</li>
         </ul>
       </div>
+    </section>
+
+    <section>
+      <h2>Step 3: 1-Click Starter Skills (No Terminal Required)</h2>
+      <p>Claude Duet automatically inherits custom skills uploaded to your Claude account. You do not need all of these. Pick <strong>3 to 5</strong> that match your week so auto-triggering and Pro usage stay clean.</p>
+      <div class="card">
+        <h3>How to install any skill below (60 seconds)</h3>
+        <ol>
+          <li>Click a <strong>Download .zip</strong> button below (do not unzip the file).</li>
+          <li>In Claude on the web, open <strong>Settings &gt; Capabilities</strong> and turn on <strong>Create and edit files</strong> (Code execution).</li>
+          <li>Open <strong>Customize &gt; Skills</strong>, click <strong>+ Add &gt; Upload skill</strong>, select the downloaded <code>.zip</code> file, and toggle it on.</li>
+        </ol>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Goal</th>
+            <th scope="col">Skill</th>
+            <th scope="col">What it helps you do</th>
+            <th scope="col">1-Click Download</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Brand new to AI</td>
+            <td><code>first-week-tour</code></td>
+            <td>Guided 7-stop plain-English intro built around your real week.</td>
+            <td><a class="btn" href="/downloads/first-week-tour.zip" download>Download .zip</a></td>
+          </tr>
+          <tr>
+            <td>Brand new to AI</td>
+            <td><code>question-coach</code></td>
+            <td>Turns vague ideas into clear, specific prompts before Claude runs.</td>
+            <td><a class="btn" href="/downloads/question-coach.zip" download>Download .zip</a></td>
+          </tr>
+          <tr>
+            <td>Brand new to AI</td>
+            <td><code>answer-checking</code></td>
+            <td>Teaches you how to spot confident AI mistakes and verify key facts.</td>
+            <td><a class="btn" href="/downloads/answer-checking.zip" download>Download .zip</a></td>
+          </tr>
+          <tr>
+            <td>Brand new to AI</td>
+            <td><code>privacy-basics</code></td>
+            <td>Plain-English checklist of what is safe to paste vs. keep private.</td>
+            <td><a class="btn" href="/downloads/privacy-basics.zip" download>Download .zip</a></td>
+          </tr>
+          <tr>
+            <td>Stay safe</td>
+            <td><code>navigating-ai-reality</code></td>
+            <td>Scam radar, reality check, brain-fry guard, and career shield.</td>
+            <td><a class="btn" href="/downloads/navigating-ai-reality-web.zip" download>Download .zip</a></td>
+          </tr>
+          <tr>
+            <td>Work &amp; inbox</td>
+            <td><code>email-triage-and-reply</code></td>
+            <td>Sorts noisy inboxes and drafts clean, direct replies for approval.</td>
+            <td><a class="btn" href="/downloads/email-triage-and-reply.zip" download>Download .zip</a></td>
+          </tr>
+          <tr>
+            <td>Work &amp; inbox</td>
+            <td><code>meeting-prep-and-actions</code></td>
+            <td>Turns calendar events and threads into a 1-page prep brief.</td>
+            <td><a class="btn" href="/downloads/meeting-prep-and-actions.zip" download>Download .zip</a></td>
+          </tr>
+          <tr>
+            <td>Big decisions</td>
+            <td><code>intake-grill</code></td>
+            <td>Asks sharp clarifying questions before major purchases or life moves.</td>
+            <td><a class="btn" href="/downloads/intake-grill.zip" download>Download .zip</a></td>
+          </tr>
+          <tr>
+            <td>Family &amp; health</td>
+            <td><code>doctor-visit-prep</code></td>
+            <td>Organizes symptoms, meds, and questions before an appointment.</td>
+            <td><a class="btn" href="/downloads/doctor-visit-prep.zip" download>Download .zip</a></td>
+          </tr>
+          <tr>
+            <td>Career</td>
+            <td><code>interview-prep</code></td>
+            <td>Plain-English job interview practice and question rehearsal.</td>
+            <td><a class="btn" href="/downloads/interview-prep.zip" download>Download .zip</a></td>
+          </tr>
+          <tr>
+            <td>Beat blank page</td>
+            <td><code>using-fart-prompt</code></td>
+            <td>Breaks perfectionism with an intentionally rough first draft.</td>
+            <td><a class="btn" href="/downloads/using-fart-prompt.zip" download>Download .zip</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">Want to browse the full catalog later? See the <a href="https://github.com/Krosebrook/augmentor-packs/blob/main/access/GUI.md">Augmentor Packs GUI Guide</a> (99 everyday skills) or the <a href="https://github.com/Krosebrook/navigating-ai-reality-plugin/blob/main/access/GUI.md">Reality Lens GUI Guide</a>.</p>
+    </section>
+
+    <section>
+      <h2>Step 4: Safety Controls and Escape Hatches</h2>
+      <ul>
+        <li><strong>Approval cards:</strong> Always verify the recipient, attachment, and dollar amount on the card itself before clicking approve.</li>
+        <li><strong>Cloud browser takeover:</strong> For websites without an official connector, Duet uses a cloud browser you can watch live and take over at any time.</li>
+        <li><strong>Pause or wipe anytime:</strong> Open <strong>Settings &gt; Pause all scheduled tasks</strong> to pause background activity, or <strong>Turn off Claude Duet &gt; Delete data</strong> to clear its workspace cleanly.</li>
+      </ul>
     </section>
   </main>
 
