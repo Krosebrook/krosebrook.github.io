@@ -4,14 +4,14 @@
 
 ## Non-technical quick start
 
-- [Claude Duet 7-Day Starter Runbook](https://krosebrook.github.io/duet.html): Plain-English setup guide for Claude Duet Pro trials plus no-terminal skill ZIP upload instructions.
+- [Claude Duet 7-Day Starter Runbook](https://krosebrook.github.io/duet.html): Plain-English Day-1 onboarding interview prompt, smart 7-day Pro usage plan, and 31 everyday skills with both auto-updated GitHub marketplace installs (maintained by Kyle) and 1-click browser `.zip` downloads.
 
 ## Canonical repositories
 
 - [Loxihart Toolchest (Skill Foundry)](https://github.com/Krosebrook/loxihart-skills): Claude Code plugin marketplace housing 99 first-party skills across five domain plugins (plus 99 GUI-safe portable mirrors).
-- [Loxihart Ballast (Cadence Packs)](https://github.com/Krosebrook/augmentor-packs): 15 coaching and verification packs (99 non-developer skills buildable as standalone Claude.ai / Duet ZIPs via `scripts/build_web_zips.py`) plus 5 local stdio MCP tool add-ons.
-- [Civic Compass (Reality Lens v3.0)](https://github.com/Krosebrook/navigating-ai-reality-plugin): Production Claude plugin, standalone Claude.ai / Duet web ZIP builder (`scripts/build_web_zip.py`), and 11-tool stateless Streamable HTTP / stdio MCP 2025.11 server.
-- [Loxihart Ratchet (Pawl Ledger)](https://github.com/Krosebrook/loxihart-ratchet): Checkpoint-driven AI coding workflow with a local git evidence ledger.
+- [Loxihart Ballast (Cadence Packs)](https://github.com/Krosebrook/augmentor-packs): 15 coaching and verification packs (99 non-developer skills available as auto-updated marketplace plugins or 1-click browser `.zip` downloads on `duet.html` and `scripts/build_web_zips.py`) plus 5 local stdio MCP tool add-ons.
+- [Civic Compass (Reality Lens v3.0)](https://github.com/Krosebrook/navigating-ai-reality-plugin): Production Claude plugin, 1-click web `.zip` download (`navigating-ai-reality-web.zip` / `scripts/build_web_zip.py`), and 11-tool stateless Streamable HTTP / stdio MCP 2025.11 server.
+- [Loxihart Ratchet (Pawl Ledger)](https://github.com/Krosebrook/loxihart-ratchet): Checkpoint-driven AI coding workflow with a local git evidence ledger (developers only).
 
 ## Governance and developer tooling
 
