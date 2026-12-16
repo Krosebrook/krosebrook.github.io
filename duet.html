@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Claude Duet 7-Day Starter Runbook · Kyle (Loxihart &amp; Abstrekkt)</title>
-  <meta name="description" content="Plain-English onboarding interview prompt, smart 7-day Pro usage plan, and 1-click starter skill downloads for Claude Duet guests.">
+  <meta name="description" content="Plain-English onboarding interview prompt, smart 7-day Pro usage plan, and 31 1-click starter skill downloads for Claude Duet guests.">
   <link rel="canonical" href="https://krosebrook.github.io/duet.html">
   <style>
     :root {
@@ -27,7 +27,7 @@
       -webkit-font-smoothing: antialiased;
     }
     a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
     .skip-link {
       position: absolute;
       left: -9999px;
@@ -63,8 +63,25 @@
       border-radius: 5px;
       font-size: 0.88rem;
       white-space: nowrap;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
     }
     .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    details.wave2 {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 22px 0;
+    }
+    details.wave2 summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
     pre {
       background: var(--code-bg);
       border: 1px solid var(--rule);
@@ -141,6 +158,7 @@ Save these permanent rules for my 7-day trial:
         </ol>
       </div>
 
+      <h3>Core Starter Pack (11 Essential Skills)</h3>
       <table>
         <thead>
           <tr>
@@ -219,6 +237,144 @@ Save these permanent rules for my 7-day trial:
           </tr>
         </tbody>
       </table>
+
+      <details class="wave2">
+        <summary>Browse 20 More Everyday 1-Click Skills (Work, Family, Career, Learning &amp; Trades)</summary>
+        <p class="muted">Click any button below to build and download a clean, upload-ready <code>.zip</code> file directly in your browser (pulled live from the latest cleaned skill source).</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Category</th>
+              <th scope="col">Skill</th>
+              <th scope="col">What it helps you do</th>
+              <th scope="col">1-Click Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>AI basics</td>
+              <td><code>task-to-steps</code></td>
+              <td>Turns a big, vague, or overwhelming task into small steps.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="task-to-steps">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>AI basics</td>
+              <td><code>plain-glossary</code></td>
+              <td>Explains AI and tech jargon in plain English.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="plain-glossary">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>AI basics</td>
+              <td><code>practice-coach</code></td>
+              <td>Short hands-on exercises to learn Claude by doing.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="practice-coach">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>AI basics</td>
+              <td><code>pack-picker</code></td>
+              <td>Interviews you to pick the right skills for your life or job.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="pack-picker">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Work &amp; office</td>
+              <td><code>pushback-coach</code></td>
+              <td>Scripts tactful ways to say no or push back on deadlines.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="pushback-coach">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Work &amp; office</td>
+              <td><code>spreadsheet-helper</code></td>
+              <td>Writes, explains, and fixes Excel or Google Sheets formulas.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="spreadsheet-helper">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Work &amp; office</td>
+              <td><code>doc-report-drafter</code></td>
+              <td>Turns rough notes into clean work memos or one-pagers.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="doc-report-drafter">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Work &amp; office</td>
+              <td><code>stakeholder-update</code></td>
+              <td>Drafts crisp weekly or monthly status updates for a manager.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="stakeholder-update">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Big decisions</td>
+              <td><code>recommendation-builder</code></td>
+              <td>Turns messy comparison notes into a clear pros/cons verdict.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="decision-coach-augmentor" data-skill="recommendation-builder">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Family &amp; home</td>
+              <td><code>meal-planning</code></td>
+              <td>Builds weekly meal plans, grocery lists, and lunch ideas.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="meal-planning">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Family &amp; home</td>
+              <td><code>homework-coach</code></td>
+              <td>Guides kids through homework without handing over answers.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="homework-coach">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Family &amp; home</td>
+              <td><code>school-communication</code></td>
+              <td>Drafts calm, clear emails to teachers or school offices.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="school-communication">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Family &amp; health</td>
+              <td><code>aging-parent-appointment-prep</code></td>
+              <td>Organizes questions, meds, and notes for a parent's visit.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="aging-parent-appointment-prep">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Family &amp; home</td>
+              <td><code>family-logistics</code></td>
+              <td>Untangles weekly schedules, carpools, and kid activities.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="family-logistics">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Career</td>
+              <td><code>resume-tailoring</code></td>
+              <td>Tailors a resume or cover letter to a job without inventing facts.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="job-seeker-augmentor" data-skill="resume-tailoring">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Career</td>
+              <td><code>offer-negotiation</code></td>
+              <td>Compares total comp and scripts a calm counter-offer.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="job-seeker-augmentor" data-skill="offer-negotiation">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Career</td>
+              <td><code>star-story-bank</code></td>
+              <td>Turns past work wins into ready-to-tell interview stories.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="job-seeker-augmentor" data-skill="star-story-bank">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Learning</td>
+              <td><code>explain-at-levels</code></td>
+              <td>Explains any confusing topic from simple to deep on demand.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="student-augmentor" data-skill="explain-at-levels">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Trades &amp; solo</td>
+              <td><code>quote-estimate-builder</code></td>
+              <td>Helps contractors and freelancers build clear job estimates.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="trades-augmentor" data-skill="quote-estimate-builder">Download .zip</button></td>
+            </tr>
+            <tr>
+              <td>Health &amp; care</td>
+              <td><code>patient-education-plain-language</code></td>
+              <td>Turns dense medical instructions into plain-language takeaways.</td>
+              <td><button type="button" class="btn zip-btn" data-pack="healthcare-worker-augmentor" data-skill="patient-education-plain-language">Download .zip</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+
       <p class="muted">Want to browse the full catalog later? See the <a href="https://github.com/Krosebrook/augmentor-packs/blob/main/access/GUI.md">Augmentor Packs GUI Guide</a> (99 everyday skills) or the <a href="https://github.com/Krosebrook/navigating-ai-reality-plugin/blob/main/access/GUI.md">Reality Lens GUI Guide</a>.</p>
     </section>
 
@@ -235,5 +391,113 @@ Save these permanent rules for my 7-day trial:
   <footer>
     <p>Published by Kyle (<a href="https://github.com/Krosebrook">@Krosebrook</a>) · <a href="https://abstrekkt.com">Abstrekkt</a></p>
   </footer>
+
+  <script>
+    (function () {
+      function crc32(bytes) {
+        var c = 0xFFFFFFFF;
+        for (var i = 0; i < bytes.length; i++) {
+          c ^= bytes[i];
+          for (var k = 0; k < 8; k++) {
+            c = (c >>> 1) ^ (0xEDB88320 & -(c & 1));
+          }
+        }
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function buildSingleFileZip(filename, contentStr) {
+        var enc = new TextEncoder();
+        var nameBytes = enc.encode(filename);
+        var dataBytes = enc.encode(contentStr);
+        var crc = crc32(dataBytes);
+        var size = dataBytes.length;
+
+        var localHeader = new Uint8Array(30 + nameBytes.length);
+        var lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x5990, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        var centralOffset = localHeader.length + size;
+        var centralHeader = new Uint8Array(46 + nameBytes.length);
+        var cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x5990, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, 0, true);
+        centralHeader.set(nameBytes, 46);
+
+        var eocd = new Uint8Array(22);
+        var ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, 1, true);
+        ev.setUint16(10, 1, true);
+        ev.setUint32(12, centralHeader.length, true);
+        ev.setUint32(16, centralOffset, true);
+        ev.setUint16(20, 0, true);
+
+        var out = new Uint8Array(localHeader.length + size + centralHeader.length + eocd.length);
+        out.set(localHeader, 0);
+        out.set(dataBytes, localHeader.length);
+        out.set(centralHeader, centralOffset);
+        out.set(eocd, centralOffset + centralHeader.length);
+        return out;
+      }
+
+      document.querySelectorAll('.zip-btn').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var pack = btn.getAttribute('data-pack');
+          var skill = btn.getAttribute('data-skill');
+          var orig = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Building...';
+          try {
+            var url = 'https://raw.githubusercontent.com/Krosebrook/augmentor-packs/main/plugins/' + pack + '/skills/' + skill + '/SKILL.md';
+            var res = await fetch(url);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            var text = await res.text();
+            var zipBytes = buildSingleFileZip(skill + '/SKILL.md', text);
+            var blob = new Blob([zipBytes], { type: 'application/zip' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = skill + '.zip';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+            btn.textContent = 'Downloaded';
+            setTimeout(function () { btn.textContent = orig; btn.disabled = false; }, 2200);
+          } catch (err) {
+            btn.textContent = 'Retry';
+            btn.disabled = false;
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
