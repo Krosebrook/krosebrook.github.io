@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Claude Duet 7-Day Starter Runbook · Kyle (Loxihart &amp; Abstrekkt)</title>
-  <meta name="description" content="Plain-English onboarding interview prompt, smart 7-day Pro usage plan, and 31 1-click starter skill downloads for Claude Duet guests.">
+  <meta name="description" content="Plain-English onboarding interview prompt, smart 7-day Pro usage plan, auto-updated GitHub marketplace links, and 31 1-click starter skill downloads for Claude Duet guests.">
   <link rel="canonical" href="https://krosebrook.github.io/duet.html">
   <style>
     :root {
@@ -38,12 +38,12 @@
       font-weight: 700;
     }
     .skip-link:focus { left: 12px; z-index: 10; }
-    header, main, footer { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+    header, main, footer { max-width: 980px; margin: 0 auto; padding: 0 24px; }
     header { padding-top: 48px; padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
     main { padding: 32px 24px 56px; }
     h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1.2; }
     h2 { margin: 36px 0 12px; font-size: 1.35rem; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
-    h3 { margin: 22px 0 8px; font-size: 1.05rem; }
+    h3 { margin: 18px 0 8px; font-size: 1.05rem; }
     p, li { color: var(--ink); }
     .muted { color: var(--muted); }
     .card {
@@ -53,22 +53,60 @@
       padding: 18px 20px;
       margin: 16px 0;
     }
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin: 16px 0 24px;
+    }
+    .option-grid .card { margin: 0; }
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
     .btn {
       display: inline-block;
       background: var(--accent);
       color: #090c10;
       font-weight: 700;
       text-decoration: none;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 5px;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       white-space: nowrap;
-      border: none;
+      border: 1px solid var(--accent);
       cursor: pointer;
       font-family: inherit;
     }
     .btn:hover { opacity: 0.92; }
     .btn:disabled { opacity: 0.6; cursor: wait; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      font-weight: 600;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .repo-row {
+      padding: 10px 0;
+      border-top: 1px solid var(--rule);
+    }
+    .repo-row:first-of-type { border-top: none; padding-top: 4px; }
+    .repo-row p { margin: 0 0 6px; font-size: 0.92rem; }
     details.wave2 {
       background: var(--surface);
       border: 1px solid var(--rule);
@@ -91,9 +129,9 @@
       white-space: pre-wrap;
       font-size: 0.92rem;
     }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; margin-top: 12px; }
-    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
     th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
     footer { padding: 24px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
   </style>
@@ -103,7 +141,7 @@
   <header>
     <p class="muted"><a href="https://krosebrook.github.io/">Back to Open-Source Index</a></p>
     <h1>Claude Duet 7-Day Starter Runbook</h1>
-    <p class="muted">Plain-English setup for everyday users redeeming a 7-day Claude Pro guest pass. No coding, no terminal, and 1-click starter skill downloads.</p>
+    <p class="muted">Plain-English setup for everyday users redeeming a 7-day Claude Pro guest pass. Pick either auto-updated GitHub marketplaces (Kyle maintains them) or 1-click browser .zip downloads.</p>
   </header>
 
   <main id="main-content">
@@ -147,15 +185,54 @@ Save these permanent rules for my 7-day trial:
     </section>
 
     <section>
-      <h2>Step 3: 1-Click Starter Skills (No Terminal Required)</h2>
-      <p>Claude Duet automatically inherits custom skills uploaded to your Claude account. You do not need all of these. Pick <strong>3 to 5</strong> that match your week so auto-triggering and Pro usage stay clean.</p>
-      <div class="card">
-        <h3>How to install any skill below (60 seconds)</h3>
-        <ol>
-          <li>Click a <strong>Download .zip</strong> button below (do not unzip the file).</li>
-          <li>In Claude on the web, open <strong>Settings &gt; Capabilities</strong> and turn on <strong>Create and edit files</strong> (Code execution).</li>
-          <li>Open <strong>Customize &gt; Skills</strong>, click <strong>+ Add &gt; Upload skill</strong>, select the downloaded <code>.zip</code> file, and toggle it on.</li>
-        </ol>
+      <h2>Step 3: Pick How You Want to Install Skills</h2>
+      <p>Pick whichever option fits how you use Claude. You do not need all 31 skills: start with <strong>3 to 5</strong> that match your week so auto-triggering and Pro usage stay clean.</p>
+
+      <div class="option-grid">
+        <div class="card">
+          <span class="badge">Option A: Kyle Maintains It</span>
+          <h3>Connect the GitHub Marketplace</h3>
+          <p class="muted">Best for <strong>Claude Desktop, Cowork, or Claude Code</strong>. Add the repository once and pull updates whenever Kyle improves a skill, with zero manual re-uploads.</p>
+
+          <div class="repo-row">
+            <p><strong>1. Everyday Skills (99 skills, 15 packs):</strong> <a href="https://github.com/Krosebrook/augmentor-packs" target="_blank" rel="noopener">Krosebrook/augmentor-packs</a></p>
+            <div class="actions">
+              <button type="button" class="btn copy-btn" data-copy="Krosebrook/augmentor-packs">Copy Repo</button>
+              <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin marketplace add Krosebrook/augmentor-packs">Copy Add Command</button>
+              <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin marketplace update augmentor-packs">Copy Update</button>
+            </div>
+          </div>
+
+          <div class="repo-row">
+            <p><strong>2. AI Safety &amp; Scam Radar:</strong> <a href="https://github.com/Krosebrook/navigating-ai-reality-plugin" target="_blank" rel="noopener">Krosebrook/navigating-ai-reality-plugin</a></p>
+            <div class="actions">
+              <button type="button" class="btn copy-btn" data-copy="Krosebrook/navigating-ai-reality-plugin">Copy Repo</button>
+              <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin marketplace add Krosebrook/navigating-ai-reality-plugin">Copy Add Command</button>
+            </div>
+          </div>
+
+          <div class="repo-row">
+            <p><strong>3. Operator &amp; Builder Skills (incl. Fart Prompt):</strong> <a href="https://github.com/Krosebrook/loxihart-skills" target="_blank" rel="noopener">Krosebrook/loxihart-skills</a></p>
+            <div class="actions">
+              <button type="button" class="btn copy-btn" data-copy="Krosebrook/loxihart-skills">Copy Repo</button>
+              <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin marketplace add Krosebrook/loxihart-skills">Copy Add Command</button>
+            </div>
+          </div>
+
+          <p class="muted" style="margin-top: 10px; font-size: 0.88rem;"><strong>In Claude Desktop / Cowork:</strong> click <strong>+ &gt; Plugins &gt; Add marketplace</strong> and paste the repo name above (or paste the Add Command in Claude Code). Then click any <strong>Copy Pack Install</strong> button in the tables below.</p>
+        </div>
+
+        <div class="card">
+          <span class="badge">Option B: Self-Contained Snapshot</span>
+          <h3>1-Click .zip Upload (Any Browser)</h3>
+          <p class="muted">Best for <strong>Claude Web, Mobile, or Duet-only</strong> users who do not use Desktop plugins. Works in 60 seconds with zero setup (re-download later if you want newer versions).</p>
+          <ol>
+            <li>Click any <strong>Download .zip</strong> button below (do not unzip the file).</li>
+            <li>In Claude on the web, open <strong>Settings &gt; Capabilities</strong> and turn on <strong>Create and edit files</strong> (Code execution).</li>
+            <li>Open <strong>Customize &gt; Skills</strong>, click <strong>+ Add &gt; Upload skill</strong>, select the downloaded <code>.zip</code> file, and toggle it on.</li>
+          </ol>
+          <p class="muted" style="margin-top: 10px; font-size: 0.88rem;">Every row below gives you <strong>both</strong> choices side by side: <strong>Download .zip</strong> (browser upload) or <strong>Copy Pack Install</strong> + <strong>Repo</strong> (auto-updated marketplace).</p>
+        </div>
       </div>
 
       <h3>Core Starter Pack (11 Essential Skills)</h3>
@@ -165,7 +242,7 @@ Save these permanent rules for my 7-day trial:
             <th scope="col">Goal</th>
             <th scope="col">Skill</th>
             <th scope="col">What it helps you do</th>
-            <th scope="col">1-Click Download</th>
+            <th scope="col">Install (Pick One)</th>
           </tr>
         </thead>
         <tbody>
@@ -173,81 +250,147 @@ Save these permanent rules for my 7-day trial:
             <td>Brand new to AI</td>
             <td><code>first-week-tour</code></td>
             <td>Guided 7-stop plain-English intro built around your real week.</td>
-            <td><a class="btn" href="/downloads/first-week-tour.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/first-week-tour.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install ai-beginner-augmentor@augmentor-packs">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/ai-beginner-augmentor" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
           <tr>
             <td>Brand new to AI</td>
             <td><code>question-coach</code></td>
             <td>Turns vague ideas into clear, specific prompts before Claude runs.</td>
-            <td><a class="btn" href="/downloads/question-coach.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/question-coach.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install ai-beginner-augmentor@augmentor-packs">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/ai-beginner-augmentor" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
           <tr>
             <td>Brand new to AI</td>
             <td><code>answer-checking</code></td>
             <td>Teaches you how to spot confident AI mistakes and verify key facts.</td>
-            <td><a class="btn" href="/downloads/answer-checking.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/answer-checking.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install ai-beginner-augmentor@augmentor-packs">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/ai-beginner-augmentor" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
           <tr>
             <td>Brand new to AI</td>
             <td><code>privacy-basics</code></td>
             <td>Plain-English checklist of what is safe to paste vs. keep private.</td>
-            <td><a class="btn" href="/downloads/privacy-basics.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/privacy-basics.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install ai-beginner-augmentor@augmentor-packs">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/ai-beginner-augmentor" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
           <tr>
             <td>Stay safe</td>
             <td><code>navigating-ai-reality</code></td>
             <td>Scam radar, reality check, brain-fry guard, and career shield.</td>
-            <td><a class="btn" href="/downloads/navigating-ai-reality-web.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/navigating-ai-reality-web.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install navigating-ai-reality-plugin@navigating-ai-reality">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/navigating-ai-reality-plugin" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
           <tr>
             <td>Work &amp; inbox</td>
             <td><code>email-triage-and-reply</code></td>
             <td>Sorts noisy inboxes and drafts clean, direct replies for approval.</td>
-            <td><a class="btn" href="/downloads/email-triage-and-reply.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/email-triage-and-reply.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install office-augmentor@augmentor-packs">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/office-augmentor" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
           <tr>
             <td>Work &amp; inbox</td>
             <td><code>meeting-prep-and-actions</code></td>
             <td>Turns calendar events and threads into a 1-page prep brief.</td>
-            <td><a class="btn" href="/downloads/meeting-prep-and-actions.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/meeting-prep-and-actions.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install office-augmentor@augmentor-packs">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/office-augmentor" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
           <tr>
             <td>Big decisions</td>
             <td><code>intake-grill</code></td>
             <td>Asks sharp clarifying questions before major purchases or life moves.</td>
-            <td><a class="btn" href="/downloads/intake-grill.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/intake-grill.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install decision-coach-augmentor@augmentor-packs">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/decision-coach-augmentor" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
           <tr>
             <td>Family &amp; health</td>
             <td><code>doctor-visit-prep</code></td>
             <td>Organizes symptoms, meds, and questions before an appointment.</td>
-            <td><a class="btn" href="/downloads/doctor-visit-prep.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/doctor-visit-prep.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install parent-caregiver-augmentor@augmentor-packs">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/parent-caregiver-augmentor" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
           <tr>
             <td>Career</td>
             <td><code>interview-prep</code></td>
             <td>Plain-English job interview practice and question rehearsal.</td>
-            <td><a class="btn" href="/downloads/interview-prep.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/interview-prep.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install job-seeker-augmentor@augmentor-packs">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/job-seeker-augmentor" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
           <tr>
             <td>Beat blank page</td>
             <td><code>using-fart-prompt</code></td>
             <td>Breaks perfectionism with an intentionally rough first draft.</td>
-            <td><a class="btn" href="/downloads/using-fart-prompt.zip" download>Download .zip</a></td>
+            <td>
+              <div class="actions">
+                <a class="btn" href="/downloads/using-fart-prompt.zip" download>Download .zip</a>
+                <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install loxihart-ai@loxihart-skills">Copy Pack Install</button>
+                <a href="https://github.com/Krosebrook/loxihart-skills/tree/main/plugins/loxihart-ai" target="_blank" rel="noopener">Repo</a>
+              </div>
+            </td>
           </tr>
         </tbody>
       </table>
 
       <details class="wave2">
-        <summary>Browse 20 More Everyday 1-Click Skills (Work, Family, Career, Learning &amp; Trades)</summary>
-        <p class="muted">Click any button below to build and download a clean, upload-ready <code>.zip</code> file directly in your browser (pulled live from the latest cleaned skill source).</p>
+        <summary>Browse 20 More Everyday Skills (Work, Family, Career, Learning &amp; Trades)</summary>
+        <p class="muted">Pick <strong>Download .zip</strong> for a 1-click browser upload (built live from the latest cleaned source), or <strong>Copy Pack Install</strong> / <strong>Repo</strong> to install from the auto-updated GitHub marketplace.</p>
         <table>
           <thead>
             <tr>
               <th scope="col">Category</th>
               <th scope="col">Skill</th>
               <th scope="col">What it helps you do</th>
-              <th scope="col">1-Click Download</th>
+              <th scope="col">Install (Pick One)</th>
             </tr>
           </thead>
           <tbody>
@@ -255,127 +398,247 @@ Save these permanent rules for my 7-day trial:
               <td>AI basics</td>
               <td><code>task-to-steps</code></td>
               <td>Turns a big, vague, or overwhelming task into small steps.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="task-to-steps">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="task-to-steps">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install ai-beginner-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/ai-beginner-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>AI basics</td>
               <td><code>plain-glossary</code></td>
               <td>Explains AI and tech jargon in plain English.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="plain-glossary">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="plain-glossary">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install ai-beginner-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/ai-beginner-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>AI basics</td>
               <td><code>practice-coach</code></td>
               <td>Short hands-on exercises to learn Claude by doing.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="practice-coach">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="practice-coach">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install ai-beginner-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/ai-beginner-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>AI basics</td>
               <td><code>pack-picker</code></td>
               <td>Interviews you to pick the right skills for your life or job.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="pack-picker">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="ai-beginner-augmentor" data-skill="pack-picker">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install ai-beginner-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/ai-beginner-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Work &amp; office</td>
               <td><code>pushback-coach</code></td>
               <td>Scripts tactful ways to say no or push back on deadlines.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="pushback-coach">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="pushback-coach">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install office-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/office-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Work &amp; office</td>
               <td><code>spreadsheet-helper</code></td>
               <td>Writes, explains, and fixes Excel or Google Sheets formulas.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="spreadsheet-helper">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="spreadsheet-helper">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install office-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/office-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Work &amp; office</td>
               <td><code>doc-report-drafter</code></td>
               <td>Turns rough notes into clean work memos or one-pagers.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="doc-report-drafter">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="doc-report-drafter">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install office-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/office-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Work &amp; office</td>
               <td><code>stakeholder-update</code></td>
               <td>Drafts crisp weekly or monthly status updates for a manager.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="stakeholder-update">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="office-augmentor" data-skill="stakeholder-update">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install office-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/office-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Big decisions</td>
               <td><code>recommendation-builder</code></td>
               <td>Turns messy comparison notes into a clear pros/cons verdict.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="decision-coach-augmentor" data-skill="recommendation-builder">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="decision-coach-augmentor" data-skill="recommendation-builder">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install decision-coach-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/decision-coach-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Family &amp; home</td>
               <td><code>meal-planning</code></td>
               <td>Builds weekly meal plans, grocery lists, and lunch ideas.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="meal-planning">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="meal-planning">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install parent-caregiver-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/parent-caregiver-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Family &amp; home</td>
               <td><code>homework-coach</code></td>
               <td>Guides kids through homework without handing over answers.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="homework-coach">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="homework-coach">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install parent-caregiver-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/parent-caregiver-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Family &amp; home</td>
               <td><code>school-communication</code></td>
               <td>Drafts calm, clear emails to teachers or school offices.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="school-communication">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="school-communication">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install parent-caregiver-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/parent-caregiver-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Family &amp; health</td>
               <td><code>aging-parent-appointment-prep</code></td>
               <td>Organizes questions, meds, and notes for a parent's visit.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="aging-parent-appointment-prep">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="aging-parent-appointment-prep">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install parent-caregiver-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/parent-caregiver-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Family &amp; home</td>
               <td><code>family-logistics</code></td>
               <td>Untangles weekly schedules, carpools, and kid activities.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="family-logistics">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="parent-caregiver-augmentor" data-skill="family-logistics">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install parent-caregiver-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/parent-caregiver-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Career</td>
               <td><code>resume-tailoring</code></td>
               <td>Tailors a resume or cover letter to a job without inventing facts.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="job-seeker-augmentor" data-skill="resume-tailoring">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="job-seeker-augmentor" data-skill="resume-tailoring">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install job-seeker-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/job-seeker-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Career</td>
               <td><code>offer-negotiation</code></td>
               <td>Compares total comp and scripts a calm counter-offer.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="job-seeker-augmentor" data-skill="offer-negotiation">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="job-seeker-augmentor" data-skill="offer-negotiation">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install job-seeker-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/job-seeker-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Career</td>
               <td><code>star-story-bank</code></td>
               <td>Turns past work wins into ready-to-tell interview stories.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="job-seeker-augmentor" data-skill="star-story-bank">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="job-seeker-augmentor" data-skill="star-story-bank">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install job-seeker-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/job-seeker-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Learning</td>
               <td><code>explain-at-levels</code></td>
               <td>Explains any confusing topic from simple to deep on demand.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="student-augmentor" data-skill="explain-at-levels">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="student-augmentor" data-skill="explain-at-levels">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install student-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/student-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Trades &amp; solo</td>
               <td><code>quote-estimate-builder</code></td>
               <td>Helps contractors and freelancers build clear job estimates.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="trades-augmentor" data-skill="quote-estimate-builder">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="trades-augmentor" data-skill="quote-estimate-builder">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install trades-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/trades-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
             <tr>
               <td>Health &amp; care</td>
               <td><code>patient-education-plain-language</code></td>
               <td>Turns dense medical instructions into plain-language takeaways.</td>
-              <td><button type="button" class="btn zip-btn" data-pack="healthcare-worker-augmentor" data-skill="patient-education-plain-language">Download .zip</button></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn zip-btn" data-pack="healthcare-worker-augmentor" data-skill="patient-education-plain-language">Download .zip</button>
+                  <button type="button" class="btn btn-ghost copy-btn" data-copy="/plugin install healthcare-worker-augmentor@augmentor-packs">Copy Pack Install</button>
+                  <a href="https://github.com/Krosebrook/augmentor-packs/tree/main/plugins/healthcare-worker-augmentor" target="_blank" rel="noopener">Repo</a>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
       </details>
 
-      <p class="muted">Want to browse the full catalog later? See the <a href="https://github.com/Krosebrook/augmentor-packs/blob/main/access/GUI.md">Augmentor Packs GUI Guide</a> (99 everyday skills) or the <a href="https://github.com/Krosebrook/navigating-ai-reality-plugin/blob/main/access/GUI.md">Reality Lens GUI Guide</a>.</p>
+      <p class="muted">Want to browse the full catalog later? See the <a href="https://github.com/Krosebrook/augmentor-packs/blob/main/access/GUI.md">Augmentor Packs GUI Guide</a> (99 everyday skills), the <a href="https://github.com/Krosebrook/navigating-ai-reality-plugin/blob/main/access/GUI.md">Reality Lens GUI Guide</a>, or the <a href="https://github.com/Krosebrook/loxihart-skills/blob/main/access/GUI.md">Loxihart Skills GUI Guide</a>.</p>
     </section>
 
     <section>
@@ -467,6 +730,21 @@ Save these permanent rules for my 7-day trial:
         out.set(eocd, centralOffset + centralHeader.length);
         return out;
       }
+
+      document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var text = btn.getAttribute('data-copy');
+          var orig = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = 'Copied!';
+          } catch (err) {
+            window.prompt('Copy this command:', text);
+            btn.textContent = 'Shown';
+          }
+          setTimeout(function () { btn.textContent = orig; }, 1800);
+        });
+      });
 
       document.querySelectorAll('.zip-btn').forEach(function (btn) {
         btn.addEventListener('click', async function () {
