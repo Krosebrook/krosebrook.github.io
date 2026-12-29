@@ -1,6 +1,6 @@
-# Kyle (Krosebrook) - Loxihart & Abstrekkt Open-Source Index
+# Kyle (@Krosebrook) - Open-Source AI Skills and MCP Index
 
-> Builder in Chicago, IL (Abstrekkt / Loxihart). AI tools, checked against real work.
+> Operational AI architect in Chicago, IL (https://loxihart.com). AI tools, checked against real work.
 
 ## Non-technical quick start
 
@@ -10,12 +10,12 @@
 
 - [Loxihart Toolchest (Skill Foundry)](https://github.com/Krosebrook/loxihart-skills): Claude Code plugin marketplace housing 99 first-party skills across five domain plugins (plus 99 GUI-safe portable mirrors).
 - [Loxihart Ballast (Cadence Packs)](https://github.com/Krosebrook/augmentor-packs): 15 coaching and verification packs (99 non-developer skills available as auto-updated marketplace plugins or 1-click browser `.zip` downloads on `duet.html` and `scripts/build_web_zips.py`) plus 5 local stdio MCP tool add-ons.
-- [Civic Compass (Reality Lens v3.0)](https://github.com/Krosebrook/navigating-ai-reality-plugin): Production Claude plugin, 1-click web `.zip` download (`navigating-ai-reality-web.zip` / `scripts/build_web_zip.py`), and 11-tool stateless Streamable HTTP / stdio MCP 2025.11 server.
+- [Civic Compass (Reality Lens v3.0.1)](https://github.com/Krosebrook/navigating-ai-reality-plugin): Production Claude plugin, 1-click web `.zip` download (`navigating-ai-reality-web.zip` / `scripts/build_web_zip.py`), money-guard approval hook, and 11-tool stateless Streamable HTTP / stdio MCP 2025.11 server.
 - [Loxihart Ratchet (Pawl Ledger)](https://github.com/Krosebrook/loxihart-ratchet): Checkpoint-driven AI coding workflow with a local git evidence ledger (developers only).
 
 ## Governance and developer tooling
 
-- [Profile & Snippet Pack](https://github.com/Krosebrook/Krosebrook): Account overview and zero-dependency MCP, SSRF, and GitHub Actions SHA-pinning scripts.
+- [Profile and Snippet Pack](https://github.com/Krosebrook/Krosebrook): Account overview and zero-dependency MCP, SSRF, and GitHub Actions SHA-pinning scripts.
 - [Account Community Health Defaults](https://github.com/Krosebrook/.github): Security policy, contributor guide, YAML Issue Forms, and PR checklist.
 - [Codespaces Dotfiles](https://github.com/Krosebrook/dotfiles): Idempotent POSIX shell and Git bootstrap for GitHub Codespaces.
 - [Public Gists](https://gist.github.com/Krosebrook): Single-file utilities and WCAG 2.2 AA React primitives.
