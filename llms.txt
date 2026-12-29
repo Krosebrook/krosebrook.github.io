@@ -6,6 +6,8 @@
 
 - [Claude Duet 7-Day Starter Runbook](https://krosebrook.github.io/duet.html): Plain-English Day-1 onboarding interview prompt, smart 7-day Pro usage plan, and 31 everyday skills with both auto-updated GitHub marketplace installs (maintained by Kyle) and 1-click browser `.zip` downloads.
 
+- [Indie Ship Workbench](https://krosebrook.github.io/ship-workbench/): Zero-login local-first indie game and web release gate workbench covering Web Crypto SHA-256 Steam depot parity, engine-aware Git LFS bootstrap, 40-character GitHub Actions SHA pinning, atomic save migration guards, Steamworks capsule squint previews, Day-30 rescue diagnostics plus 1-click browser `.zip` repository export.
+
 ## Canonical repositories
 
 - [Loxihart Toolchest (Skill Foundry)](https://github.com/Krosebrook/loxihart-skills): Claude Code plugin marketplace housing 99 first-party skills across five domain plugins (plus 99 GUI-safe portable mirrors).
@@ -15,14 +17,14 @@
 
 ## Governance and developer tooling
 
-- [Profile and Snippet Pack](https://github.com/Krosebrook/Krosebrook): Account overview and zero-dependency MCP, SSRF, and GitHub Actions SHA-pinning scripts.
-- [Account Community Health Defaults](https://github.com/Krosebrook/.github): Security policy, contributor guide, YAML Issue Forms, and PR checklist.
+- [Profile and Snippet Pack](https://github.com/Krosebrook/Krosebrook): Account overview and zero-dependency MCP, SSRF plus GitHub Actions SHA-pinning scripts.
+- [Account Community Health Defaults](https://github.com/Krosebrook/.github): Security policy, contributor guide, YAML Issue Forms plus PR checklist.
 - [Codespaces Dotfiles](https://github.com/Krosebrook/dotfiles): Idempotent POSIX shell and Git bootstrap for GitHub Codespaces.
 - [Public Gists](https://gist.github.com/Krosebrook): Single-file utilities and WCAG 2.2 AA React primitives.
 
 ## Interface guides
 
-GUI covers web, desktop, mobile, Claude Duet, and IDE panels. CLI covers local and remote terminals. Verify capabilities in the active runtime.
+GUI covers web, desktop, mobile, Claude Duet plus IDE panels. CLI covers local and remote terminals. Verify capabilities in the active runtime.
 
 - [Claude Duet Starter Runbook](https://krosebrook.github.io/duet.html)
 - [Toolchest GUI](https://github.com/Krosebrook/loxihart-skills/blob/main/access/GUI.md)
