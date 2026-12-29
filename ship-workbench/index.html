@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Indie Ship Workbench and Release Gate | Kyle Krosebrook</title>
-  <meta name="description" content="Local-first indie game and app release workbench: commit SHA to Steam depot parity, Git LFS and 40-char Action SHA pinning, save migration guards, capsule squint lab, and Day-30 rescue diagnostics.">
+  <meta name="description" content="Cloud-synced indie game and web release workbench backed by Dual-RLS Supabase Postgres and live GitHub REST API verification: commit SHA to Steam depot parity, 40-char Action SHA pinning, save guards, capsule squint lab, and Day-30 diagnostics.">
   <link rel="canonical" href="https://krosebrook.github.io/ship-workbench/">
   <meta property="og:title" content="Indie Ship Workbench and Release Gate | Kyle Krosebrook">
-  <meta property="og:description" content="Twelve local-first build-integrity and launch-readiness augmentors for indie builders: SHA parity, Git LFS, Action SHA pinning, save guards, capsule squint lab, and Day-30 scoreboard.">
+  <meta property="og:description" content="Twelve cloud-synced build-integrity and launch-readiness augmentors backed by Dual-RLS Supabase Postgres and live GitHub API checks: SHA parity, Git LFS, Action SHA pinning, save guards, capsule squint lab, and Day-30 scoreboard.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://krosebrook.github.io/ship-workbench/">
   <script type="application/ld+json">
@@ -186,6 +186,8 @@
       color: var(--muted);
     }
     input[type="text"],
+    input[type="email"],
+    input[type="password"],
     input[type="number"],
     input[type="date"],
     input[type="url"],
@@ -243,6 +245,27 @@
       background: var(--danger-bg);
       color: #ffb4b0;
       border-color: var(--danger);
+    }
+    .cloud-drawer {
+      margin-top: 12px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+    }
+    .cloud-drawer[hidden] {
+      display: none;
+    }
+    .cloud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
     .readiness-strip {
       margin-top: 12px;
@@ -554,9 +577,9 @@
     <div class="shell-wrap">
       <div class="header-top">
         <div>
-          <p class="kicker">Kyle · Chicago, IL · @Krosebrook · Local-First Builder Utility</p>
+          <p class="kicker">Kyle · Chicago, IL · @Krosebrook · Cloud-Synced Release &amp; Launch Workbench</p>
           <h1>Indie Ship Workbench</h1>
-          <p class="lead">Twelve deterministic release-integrity and storefront craft augmentors for solo and small-team builders. Hash binaries in local browser RAM, pin GitHub Actions to 40-char SHAs, guard save migrations and Steam Deck cloud exclusions, test capsule legibility at 120x45, and export your full repo pack in one click.</p>
+          <p class="lead">Twelve cloud-synced release-integrity and storefront craft augmentors backed by Dual-RLS Supabase Postgres and live GitHub REST API verification. Pull live commit SHAs and workflow pins from GitHub, verify binary SHA-256 digests via Web Crypto, guard save migrations and Steam Deck cloud exclusions, test capsule legibility at 120x45, record immutable release snapshots, and export your repo pack in one click.</p>
         </div>
       </div>
 
@@ -580,6 +603,7 @@
           <button type="button" id="btn-reset-demo" data-action="reset-demo">Load Sample</button>
         </div>
         <div class="project-actions">
+          <button type="button" id="btn-toggle-cloud" data-action="toggle-cloud-drawer" aria-expanded="false" aria-controls="cloud-drawer">Cloud Sync &amp; Auth</button>
           <label class="btn-file" for="import-json-input">
             Import JSON
             <input type="file" id="import-json-input" class="sr-only" accept=".json,application/json">
@@ -588,6 +612,8 @@
           <button type="button" class="btn-primary" id="btn-download-zip" data-action="download-zip">Download Repo &amp; Ship Pack (.zip)</button>
         </div>
       </div>
+
+      <div id="cloud-drawer" class="cloud-drawer" role="region" aria-label="Supabase Cloud Authentication and Workspace Sync" data-nosnippet hidden></div>
 
       <div class="readiness-strip" id="readiness-strip" data-nosnippet></div>
     </div>
@@ -723,7 +749,7 @@
 
   <footer class="site-footer" data-nosnippet>
     <div class="shell-wrap">
-      <p>Built by <a href="https://github.com/Krosebrook">Kyle (@Krosebrook)</a>. Zero tracking, zero server uploads: binaries, images, and project manifests stay in your local browser until you export them. Deployed from <a href="https://github.com/Krosebrook/krosebrook.github.io"><code>Krosebrook/krosebrook.github.io</code></a>.</p>
+      <p>Built by <a href="https://github.com/Krosebrook">Kyle (@Krosebrook)</a>. Backed by Dual-RLS Supabase Postgres 17.6 (<code>us-west-2</code>) and live GitHub REST API checks; binary hashing runs via Web Crypto before syncing verified release manifests and immutable snapshots to your cloud workspace. Deployed from <a href="https://github.com/Krosebrook/krosebrook.github.io"><code>Krosebrook/krosebrook.github.io</code></a>.</p>
     </div>
   </footer>
 
@@ -1516,8 +1542,258 @@
       return out;
     }
 
+    var SUPABASE_CONFIG = {
+      url: 'https://bmpqnuaziubpfhkhbqkh.supabase.co',
+      publishableKey: 'sb_publishable_aaL2UW_3jAWl00MtiNTdRg_9dealhyJ',
+      projectRef: 'bmpqnuaziubpfhkhbqkh',
+      region: 'us-west-2',
+      workspacesTable: 'ship_workbench_workspaces',
+      snapshotsTable: 'ship_workbench_release_snapshots',
+      sharedRpc: 'get_shared_ship_workspace'
+    };
+
+    function parseGithubRepoSlug(rawInput) {
+      var raw = String(rawInput || '').trim();
+      if (!raw) return null;
+      raw = raw.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+      var parts = raw.split('/');
+      if (parts.length < 2) return null;
+      var owner = parts[0].trim();
+      var repo = parts[1].trim();
+      if (!/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repo)) return null;
+      return { owner: owner, repo: repo, full: owner + '/' + repo };
+    }
+
+    function githubHeaders(ramPat) {
+      var h = { 'Accept': 'application/vnd.github+json' };
+      var tok = String(ramPat || '').trim();
+      if (tok) h['Authorization'] = 'Bearer ' + tok;
+      return h;
+    }
+
+    function decodeBase64Utf8(b64) {
+      var clean = String(b64 || '').replace(/\s+/g, '');
+      var bin = atob(clean);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function fetchGithubRepoParity(repoInput, branchInput, ramPat, customFetch) {
+      var parsed = parseGithubRepoSlug(repoInput);
+      if (!parsed) throw new Error('Enter a valid GitHub owner/repo slug (for example Krosebrook/loxihart-skills).');
+      var fx = customFetch || fetch;
+      var branch = String(branchInput || 'main').trim() || 'main';
+      var headers = githubHeaders(ramPat);
+      var base = 'https://api.github.com/repos/' + encodeURIComponent(parsed.owner) + '/' + encodeURIComponent(parsed.repo);
+
+      var commitRes = await fx(base + '/commits/' + encodeURIComponent(branch), { headers: headers });
+      if (!commitRes.ok) {
+        throw new Error('GitHub commit lookup returned HTTP ' + commitRes.status + ' for ' + parsed.full + '@' + branch);
+      }
+      var commitData = await commitRes.json();
+      var headSha = String(commitData.sha || '').toLowerCase();
+
+      var releaseTag = '';
+      var relRes = await fx(base + '/releases/latest', { headers: headers });
+      if (relRes.ok) {
+        var relData = await relRes.json();
+        releaseTag = String(relData.tag_name || '').trim();
+      } else {
+        var tagsRes = await fx(base + '/tags?per_page=1', { headers: headers });
+        if (tagsRes.ok) {
+          var tagsArr = await tagsRes.json();
+          if (Array.isArray(tagsArr) && tagsArr[0] && tagsArr[0].name) {
+            releaseTag = String(tagsArr[0].name).trim();
+          }
+        }
+      }
+
+      var versionStr = '';
+      var verRes = await fx(base + '/contents/version.json?ref=' + encodeURIComponent(branch), { headers: headers });
+      if (verRes.ok) {
+        var verFile = await verRes.json();
+        if (verFile && verFile.content) {
+          try {
+            var vj = JSON.parse(decodeBase64Utf8(verFile.content));
+            versionStr = String(vj.version || vj.build || '').trim();
+          } catch (e) {}
+        }
+      }
+      if (!versionStr) {
+        var pkgRes = await fx(base + '/contents/package.json?ref=' + encodeURIComponent(branch), { headers: headers });
+        if (pkgRes.ok) {
+          var pkgFile = await pkgRes.json();
+          if (pkgFile && pkgFile.content) {
+            try {
+              var pj = JSON.parse(decodeBase64Utf8(pkgFile.content));
+              versionStr = String(pj.version || '').trim();
+            } catch (e2) {}
+          }
+        }
+      }
+
+      return {
+        repo: parsed.full,
+        branch: branch,
+        commitSha: headSha,
+        releaseTag: releaseTag,
+        versionJson: versionStr
+      };
+    }
+
+    async function resolveGithubActionSha(actionSlug, ref, ramPat, customFetch) {
+      var cleanSlug = String(actionSlug || '').trim();
+      var parts = cleanSlug.split('/');
+      if (parts.length < 2) throw new Error('Invalid Action slug: ' + cleanSlug);
+      var baseRepo = parts[0] + '/' + parts[1];
+      var cleanRef = String(ref || '').trim();
+      var fx = customFetch || fetch;
+      var headers = githubHeaders(ramPat);
+      var apiBase = 'https://api.github.com/repos/' + baseRepo;
+
+      var tagRefRes = await fx(apiBase + '/git/ref/tags/' + encodeURIComponent(cleanRef), { headers: headers });
+      if (tagRefRes.ok) {
+        var refObj = await tagRefRes.json();
+        if (refObj && refObj.object && refObj.object.sha) {
+          if (refObj.object.type === 'tag') {
+            var annRes = await fx(apiBase + '/git/tags/' + refObj.object.sha, { headers: headers });
+            if (annRes.ok) {
+              var annObj = await annRes.json();
+              if (annObj && annObj.object && annObj.object.sha) {
+                return { actionSlug: cleanSlug, tag: cleanRef, sha: String(annObj.object.sha).toLowerCase() };
+              }
+            }
+          }
+          return { actionSlug: cleanSlug, tag: cleanRef, sha: String(refObj.object.sha).toLowerCase() };
+        }
+      }
+
+      var commitFallback = await fx(apiBase + '/commits/' + encodeURIComponent(cleanRef), { headers: headers });
+      if (commitFallback.ok) {
+        var cData = await commitFallback.json();
+        if (cData && cData.sha && /^[0-9a-f]{40}$/i.test(cData.sha)) {
+          return { actionSlug: cleanSlug, tag: cleanRef, sha: String(cData.sha).toLowerCase() };
+        }
+      }
+      throw new Error('Could not resolve 40-char commit SHA for ' + cleanSlug + '@' + cleanRef);
+    }
+
+    function isUuid(v) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v || ''));
+    }
+
+    function generateUuidV4() {
+      if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+        return crypto.randomUUID();
+      }
+      var buf = new Uint8Array(16);
+      crypto.getRandomValues(buf);
+      buf[6] = (buf[6] & 0x0f) | 0x40;
+      buf[8] = (buf[8] & 0x3f) | 0x80;
+      var hex = '';
+      for (var i = 0; i < 16; i++) hex += buf[i].toString(16).padStart(2, '0');
+      return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+    }
+
+    function generateShareTokenHex() {
+      var buf = new Uint8Array(16);
+      crypto.getRandomValues(buf);
+      var out = '';
+      for (var i = 0; i < buf.length; i++) out += buf[i].toString(16).padStart(2, '0');
+      return out;
+    }
+
+    function computeReadinessCounts(proj) {
+      var parity = evaluateParity(proj.parity || {});
+      var ci = auditAndPinWorkflow(proj.workflowYaml || '');
+      var saves = proj.saves || {};
+      var saveRes = auditSaveAndCloud({
+        schemaVersion: saves.schemaVersion,
+        savePattern: saves.savePattern,
+        configFilename: saves.configFilename,
+        configInSaveDir: saves.configInSaveDir,
+        atomicWrite: saves.atomicWrite,
+        engine: proj.engine
+      });
+      var gate = proj.gate || { checks: [], configSnippet: '' };
+      var gateRes = scanReleaseConfig(gate.configSnippet, gate.checks);
+      var licRes = evaluateLicenses(proj.licenses || []);
+      var bugRes = compilePatchNotes(proj.bugs || [], (proj.parity || {}).commitSha, (proj.parity || {}).semver);
+      var cap = proj.capsule || {};
+      var capRes = validateCapsuleDimensions(cap.slot, cap.lastWidth, cap.lastHeight);
+      var hk = proj.hook || { text: '', tags: [], checklist: {} };
+      var hookRes = auditStoreHook(hk.text, hk.tags);
+      var ptRes = summarizePlaytests(proj.playtests || []);
+      var pitchRes = buildCreatorPitch(proj.outreach || {});
+      var d30Res = evaluateDay30(proj.day30 || {});
+
+      var statuses = {
+        parity: parity.ok,
+        repo: Boolean(proj.engine),
+        actions: ci.ok,
+        saves: saveRes.deckSafe,
+        gate: gateRes.ready,
+        licenses: licRes.ok,
+        hotfix: bugRes.ok,
+        capsules: capRes.matches,
+        hook: hookRes.ok && Boolean(hk.trailer5Sec),
+        playtest: ptRes.readyForPublicDemo,
+        outreach: pitchRes.unlocked,
+        day30: d30Res.storeTimersCleared
+      };
+      var engOk = ['parity', 'repo', 'actions', 'saves', 'gate', 'licenses', 'hotfix'].filter(function (k) { return statuses[k]; }).length;
+      var craftOk = ['capsules', 'hook', 'playtest', 'outreach', 'day30'].filter(function (k) { return statuses[k]; }).length;
+      return { statuses: statuses, engOk: engOk, craftOk: craftOk };
+    }
+
+    function buildCloudWorkspaceRow(proj, ownerId) {
+      var id = isUuid(proj.id) ? proj.id : generateUuidV4();
+      var name = String(proj.name || 'Untitled Project').slice(0, 160);
+      var slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120) || 'untitled-project';
+      var engine = ['godot', 'unity', 'unreal', 'web'].indexOf(proj.engine) !== -1 ? proj.engine : 'godot';
+      var counts = computeReadinessCounts(proj);
+      var safePayload = {
+        githubBranch: String(proj.githubBranch || 'main').slice(0, 80),
+        parity: proj.parity,
+        workflowYaml: proj.workflowYaml,
+        saves: proj.saves,
+        gate: proj.gate,
+        licenses: proj.licenses,
+        bugs: proj.bugs,
+        capsule: {
+          slot: (proj.capsule || {}).slot || 'small_capsule',
+          lastWidth: (proj.capsule || {}).lastWidth || 462,
+          lastHeight: (proj.capsule || {}).lastHeight || 174,
+          dataUrl: ''
+        },
+        hook: proj.hook,
+        playtests: proj.playtests,
+        outreach: proj.outreach,
+        day30: proj.day30
+      };
+      return {
+        id: id,
+        owner_id: ownerId,
+        slug: slug,
+        name: name,
+        engine: engine,
+        github_repo: String(proj.githubRepo || '').slice(0, 200),
+        is_shared_link: Boolean(proj.isSharedLink),
+        share_token: proj.shareToken || null,
+        payload: safePayload,
+        readiness_eng: counts.engOk,
+        readiness_craft: counts.craftOk
+      };
+    }
+
     var WorkbenchCore = {
+      SUPABASE_CONFIG: SUPABASE_CONFIG,
       VERIFIED_ACTION_PINS: VERIFIED_ACTION_PINS,
+      parseGithubRepoSlug: parseGithubRepoSlug,
+      fetchGithubRepoParity: fetchGithubRepoParity,
+      resolveGithubActionSha: resolveGithubActionSha,
+      buildCloudWorkspaceRow: buildCloudWorkspaceRow,
       CAPSULE_SPECS: CAPSULE_SPECS,
       STORE_CHECKLIST_ITEMS: STORE_CHECKLIST_ITEMS,
       computeSha256Hex: computeSha256Hex,
@@ -1542,9 +1818,13 @@
     // Default Project Factory
     function createSampleProject(id, name, blank) {
       return {
-        id: id || ('proj_' + Date.now()),
+        id: isUuid(id) ? id : (generateUuidV4() || ('proj_' + Date.now())),
         name: name || 'Lanternsmith (Demo Rescue)',
         engine: 'godot',
+        githubRepo: blank ? '' : 'Krosebrook/krosebrook.github.io',
+        githubBranch: 'main',
+        isSharedLink: false,
+        shareToken: null,
         parity: {
           commitSha: blank ? '' : 'a94a8fe5ccb19ba61c4c0873d391e987982fbbd3',
           semver: blank ? 'v0.1.0' : 'v0.4.2',
@@ -1638,12 +1918,30 @@
       };
     }
 
-    var STORAGE_KEY = 'krosebrook.ship_workbench.v1';
-    var state = loadState();
+    var SESSION_DRAFT_KEY = 'krosebrook.ship_workbench.ephemeral_draft.v2';
+    var SESSION_AUTH_KEY = 'krosebrook.ship_workbench.supabase_auth.v2';
+    var ramGithubPat = '';
+    var liveGithubWorkflows = [];
+    var cloudSyncTimer = null;
 
-    function loadState() {
+    var cloudState = {
+      drawerOpen: false,
+      reachable: false,
+      syncStatus: 'Connecting to Supabase Cloud (us-west-2)...',
+      lastSyncedAt: '',
+      user: null,
+      accessToken: '',
+      refreshToken: '',
+      otpEmailPending: '',
+      snapshots: [],
+      sharedReadOnlyBanner: ''
+    };
+
+    var state = loadInitialDraftState();
+
+    function loadInitialDraftState() {
       try {
-        var raw = localStorage.getItem(STORAGE_KEY);
+        var raw = sessionStorage.getItem(SESSION_DRAFT_KEY);
         if (raw) {
           var parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
@@ -1651,9 +1949,9 @@
           }
         }
       } catch (err) {
-        // Fallback to in-memory state when sandboxed storage is restricted
+        // Ephemeral fallback when sessionStorage is restricted
       }
-      var initial = createSampleProject('proj_default', 'Lanternsmith (Demo Rescue)', false);
+      var initial = createSampleProject(generateUuidV4(), 'Lanternsmith (Demo Rescue)', false);
       return {
         activeProjectId: initial.id,
         activeTool: 'parity',
@@ -1662,12 +1960,297 @@
       };
     }
 
-    function saveState() {
+    function cacheSessionDraft() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        sessionStorage.setItem(SESSION_DRAFT_KEY, JSON.stringify(state));
+      } catch (err) {}
+    }
+
+    function saveAuthSession(sess) {
+      cloudState.accessToken = sess ? (sess.access_token || '') : '';
+      cloudState.refreshToken = sess ? (sess.refresh_token || '') : '';
+      cloudState.user = sess ? (sess.user || null) : null;
+      try {
+        if (sess && sess.access_token) {
+          sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({
+            access_token: sess.access_token,
+            refresh_token: sess.refresh_token || '',
+            user: sess.user || null
+          }));
+        } else {
+          sessionStorage.removeItem(SESSION_AUTH_KEY);
+        }
+      } catch (err) {}
+    }
+
+    function readCachedAuthSession() {
+      try {
+        var raw = sessionStorage.getItem(SESSION_AUTH_KEY);
+        return raw ? JSON.parse(raw) : null;
       } catch (err) {
-        // Safe no-op in private/sandboxed storage modes
+        return null;
       }
+    }
+
+    function hydrateProjectFromCloudRow(row) {
+      var base = createSampleProject(row.id, row.name, true);
+      var p = row.payload || {};
+      base.id = row.id;
+      base.name = row.name || base.name;
+      base.engine = row.engine || base.engine;
+      base.githubRepo = row.github_repo || '';
+      base.githubBranch = p.githubBranch || 'main';
+      base.isSharedLink = Boolean(row.is_shared_link);
+      base.shareToken = row.share_token || null;
+      if (p.parity) base.parity = Object.assign(base.parity, p.parity);
+      if (typeof p.workflowYaml === 'string') base.workflowYaml = p.workflowYaml;
+      if (p.saves) base.saves = Object.assign(base.saves, p.saves);
+      if (p.gate) base.gate = Object.assign(base.gate, p.gate);
+      if (Array.isArray(p.licenses)) base.licenses = p.licenses;
+      if (Array.isArray(p.bugs)) base.bugs = p.bugs;
+      if (p.capsule) base.capsule = Object.assign(base.capsule, p.capsule);
+      if (p.hook) base.hook = Object.assign(base.hook, p.hook);
+      if (Array.isArray(p.playtests)) base.playtests = p.playtests;
+      if (p.outreach) base.outreach = Object.assign(base.outreach, p.outreach);
+      if (p.day30) base.day30 = Object.assign(base.day30, p.day30);
+      return base;
+    }
+
+    async function supabaseFetch(pathUrl, opts) {
+      var options = opts || {};
+      var headers = Object.assign({
+        'apikey': SUPABASE_CONFIG.publishableKey,
+        'Content-Type': 'application/json'
+      }, options.headers || {});
+      if (cloudState.accessToken && !options.anonOnly) {
+        headers['Authorization'] = 'Bearer ' + cloudState.accessToken;
+      }
+      var res = await fetch(SUPABASE_CONFIG.url + pathUrl, {
+        method: options.method || 'GET',
+        headers: headers,
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+      return res;
+    }
+
+    async function syncActiveProjectToCloud(quiet) {
+      if (!cloudState.user || !cloudState.accessToken) return false;
+      var proj = activeProject();
+      if (!isUuid(proj.id)) proj.id = generateUuidV4();
+      state.activeProjectId = proj.id;
+      var row = buildCloudWorkspaceRow(proj, cloudState.user.id);
+      cloudState.syncStatus = 'Syncing to Supabase Postgres...';
+      renderChrome();
+      try {
+        var res = await supabaseFetch('/rest/v1/' + SUPABASE_CONFIG.workspacesTable + '?on_conflict=id', {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+          body: row
+        });
+        if (!res.ok) {
+          var errData = await res.json().catch(function () { return {}; });
+          throw new Error(errData.message || ('HTTP ' + res.status));
+        }
+        var nowIso = new Date().toISOString().slice(11, 19) + ' UTC';
+        cloudState.lastSyncedAt = nowIso;
+        cloudState.syncStatus = 'Cloud Synced (' + nowIso + ')';
+        cacheSessionDraft();
+        renderChrome();
+        renderCloudDrawer();
+        if (!quiet) showToast('Synced workspace "' + proj.name + '" to Dual-RLS Supabase Postgres.');
+        return true;
+      } catch (err) {
+        cloudState.syncStatus = 'Cloud Sync Error: ' + err.message;
+        renderChrome();
+        renderCloudDrawer();
+        if (!quiet) showToast('Supabase sync failed: ' + err.message);
+        return false;
+      }
+    }
+
+    function saveState() {
+      cacheSessionDraft();
+      if (cloudState.user && cloudState.accessToken) {
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(function () {
+          syncActiveProjectToCloud(true);
+        }, 850);
+      }
+    }
+
+    async function loadCloudWorkspacesAndSnapshots() {
+      if (!cloudState.user || !cloudState.accessToken) return;
+      try {
+        var res = await supabaseFetch('/rest/v1/' + SUPABASE_CONFIG.workspacesTable + '?select=*&order=updated_at.desc');
+        if (res.ok) {
+          var rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            state.projects = rows.map(hydrateProjectFromCloudRow);
+            state.activeProjectId = state.projects[0].id;
+            var ts = new Date().toISOString().slice(11, 19) + ' UTC';
+            cloudState.lastSyncedAt = ts;
+            cloudState.syncStatus = 'Loaded ' + rows.length + ' cloud workspace(s) (' + ts + ')';
+          } else {
+            await syncActiveProjectToCloud(true);
+          }
+        }
+        await refreshCloudSnapshots();
+      } catch (err) {
+        cloudState.syncStatus = 'Cloud load error: ' + err.message;
+      }
+      cacheSessionDraft();
+      renderChrome();
+      renderActivePanel();
+      renderCloudDrawer();
+    }
+
+    async function refreshCloudSnapshots() {
+      if (!cloudState.user || !cloudState.accessToken) return;
+      var proj = activeProject();
+      if (!isUuid(proj.id)) return;
+      try {
+        var res = await supabaseFetch('/rest/v1/' + SUPABASE_CONFIG.snapshotsTable + '?workspace_id=eq.' + encodeURIComponent(proj.id) + '&select=*&order=created_at.desc&limit=8');
+        if (res.ok) {
+          var rows = await res.json();
+          cloudState.snapshots = Array.isArray(rows) ? rows : [];
+        }
+      } catch (err) {}
+    }
+
+    async function recordCloudReleaseSnapshot() {
+      if (!cloudState.user || !cloudState.accessToken) {
+        cloudState.drawerOpen = true;
+        renderCloudDrawer();
+        showToast('Sign in to Supabase Cloud first to record an immutable release snapshot.');
+        return;
+      }
+      var ok = await syncActiveProjectToCloud(true);
+      if (!ok) return;
+      var proj = activeProject();
+      var parityRes = evaluateParity(proj.parity);
+      var counts = computeReadinessCounts(proj);
+      var allPassed = counts.engOk === 7 && counts.craftOk === 5;
+      try {
+        var res = await supabaseFetch('/rest/v1/' + SUPABASE_CONFIG.snapshotsTable, {
+          method: 'POST',
+          headers: { 'Prefer': 'return=representation' },
+          body: {
+            workspace_id: proj.id,
+            owner_id: cloudState.user.id,
+            semver: String(proj.parity.semver || 'v0.1.0').slice(0, 64),
+            commit_sha: String(proj.parity.commitSha || 'unpinned').slice(0, 64),
+            artifact_sha256: String(proj.parity.binarySha256 || '').slice(0, 64),
+            steam_branch: String(proj.parity.steamBranch || 'beta').slice(0, 32),
+            gate_passed: allPassed,
+            manifest: JSON.parse(parityRes.manifestJson)
+          }
+        });
+        if (!res.ok) {
+          var eObj = await res.json().catch(function () { return {}; });
+          throw new Error(eObj.message || ('HTTP ' + res.status));
+        }
+        await refreshCloudSnapshots();
+        renderCloudDrawer();
+        showToast('Recorded immutable release gate snapshot in Supabase Postgres.');
+      } catch (err) {
+        showToast('Snapshot error: ' + err.message);
+      }
+    }
+
+    async function initCloudRuntime() {
+      // 1. Capture OAuth / Magic Link hash callback tokens cleanly (CWE-598 scrub)
+      if (window.location && window.location.hash && window.location.hash.indexOf('access_token=') !== -1) {
+        var hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        var at = hashParams.get('access_token');
+        var rt = hashParams.get('refresh_token');
+        if (at) {
+          cloudState.accessToken = at;
+          cloudState.refreshToken = rt || '';
+          try {
+            window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+          } catch (e) {}
+        }
+      }
+
+      // 2. Ping live Supabase GoTrue settings to verify cloud reachability
+      try {
+        var ping = await supabaseFetch('/auth/v1/settings', { anonOnly: true });
+        if (ping.ok) {
+          cloudState.reachable = true;
+          cloudState.syncStatus = 'Supabase Cloud Online (us-west-2 · Dual-RLS · Sign in to persist)';
+        } else {
+          cloudState.syncStatus = 'Supabase Cloud HTTP ' + ping.status;
+        }
+      } catch (err) {
+        cloudState.reachable = false;
+        cloudState.syncStatus = 'Supabase Cloud Standby (us-west-2 · Dual-RLS)';
+      }
+
+      // 3. Check shared read-only token (?share=...) via security-definer Postgres RPC
+      if (window.location && window.location.search) {
+        var sp = new URLSearchParams(window.location.search);
+        var shareTok = sp.get('share');
+        if (shareTok && shareTok.length >= 16) {
+          try {
+            var sRes = await supabaseFetch('/rest/v1/rpc/' + SUPABASE_CONFIG.sharedRpc, {
+              method: 'POST',
+              anonOnly: true,
+              body: { p_share_token: shareTok }
+            });
+            if (sRes.ok) {
+              var sRows = await sRes.json();
+              if (Array.isArray(sRows) && sRows[0]) {
+                var sharedProj = hydrateProjectFromCloudRow(sRows[0]);
+                sharedProj.id = generateUuidV4();
+                sharedProj.isSharedLink = false;
+                sharedProj.shareToken = null;
+                state.projects.unshift(sharedProj);
+                state.activeProjectId = sharedProj.id;
+                cloudState.sharedReadOnlyBanner = 'Loaded live shared cloud snapshot: ' + sharedProj.name;
+                showToast('Loaded shared cloud workspace "' + sharedProj.name + '" from Supabase.');
+              }
+            }
+          } catch (e2) {}
+        }
+      }
+
+      // 4. Restore or verify authenticated Supabase user session
+      var cached = readCachedAuthSession();
+      if (!cloudState.accessToken && cached && cached.access_token) {
+        cloudState.accessToken = cached.access_token;
+        cloudState.refreshToken = cached.refresh_token || '';
+      }
+      if (cloudState.accessToken) {
+        try {
+          var uRes = await supabaseFetch('/auth/v1/user');
+          if (uRes.ok) {
+            var userObj = await uRes.json();
+            saveAuthSession({ access_token: cloudState.accessToken, refresh_token: cloudState.refreshToken, user: userObj });
+            await loadCloudWorkspacesAndSnapshots();
+          } else if (cloudState.refreshToken) {
+            var refRes = await supabaseFetch('/auth/v1/token?grant_type=refresh_token', {
+              method: 'POST',
+              anonOnly: true,
+              body: { refresh_token: cloudState.refreshToken }
+            });
+            if (refRes.ok) {
+              var refSess = await refRes.json();
+              saveAuthSession(refSess);
+              await loadCloudWorkspacesAndSnapshots();
+            } else {
+              saveAuthSession(null);
+            }
+          } else {
+            saveAuthSession(null);
+          }
+        } catch (err2) {
+          saveAuthSession(null);
+        }
+      }
+
+      renderChrome();
+      renderActivePanel();
+      renderCloudDrawer();
     }
 
     function activeProject() {
@@ -1792,14 +2375,21 @@
       var engOk = ['parity', 'repo', 'actions', 'saves', 'gate', 'licenses', 'hotfix'].filter(function (k) { return statuses[k]; }).length;
       var craftOk = ['capsules', 'hook', 'playtest', 'outreach', 'day30'].filter(function (k) { return statuses[k]; }).length;
 
+      var cloudBtn = document.getElementById('btn-toggle-cloud');
+      if (cloudBtn) {
+        cloudBtn.setAttribute('aria-expanded', String(cloudState.drawerOpen));
+        cloudBtn.textContent = cloudState.user ? ('Cloud: ' + (cloudState.user.email || 'Signed In')) : 'Cloud Sync & Auth';
+      }
+
       var strip = document.getElementById('readiness-strip');
       if (strip) {
         var allReady = (engOk === 7 && craftOk === 5);
+        var cloudBadgeCls = cloudState.user ? (cloudState.syncStatus.indexOf('Error') !== -1 ? 'badge-danger' : 'badge-ok') : 'badge-warn';
         strip.innerHTML = [
           '<span class="badge ' + (engOk === 7 ? 'badge-ok' : 'badge-warn') + '">' + (engOk === 7 ? 'PASS' : 'GATE') + ' · Build &amp; Repo Gates: ' + engOk + '/7</span>',
           '<span class="badge ' + (craftOk === 5 ? 'badge-ok' : 'badge-warn') + '">' + (craftOk === 5 ? 'PASS' : 'PREP') + ' · Storefront &amp; Rescue: ' + craftOk + '/5</span>',
           '<span class="badge ' + (allReady ? 'badge-ok' : 'badge-warn') + '">Overall Status: ' + (allReady ? 'READY FOR STAGED BETA' : 'ITEMS NEED ATTENTION') + '</span>',
-          '<span>Storage: Browser Local + RAM Web Crypto (0 network uploads)</span>'
+          '<span class="badge ' + cloudBadgeCls + '">' + esc(cloudState.syncStatus) + '</span>'
         ].join('');
       }
 
@@ -1825,6 +2415,78 @@
       }
     }
 
+    function renderCloudDrawer() {
+      var drawer = document.getElementById('cloud-drawer');
+      if (!drawer) return;
+      drawer.hidden = !cloudState.drawerOpen;
+      if (!cloudState.drawerOpen) return;
+
+      var proj = activeProject();
+      if (!cloudState.user) {
+        drawer.innerHTML = [
+          '<div class="panel-header" style="margin-bottom:14px;padding-bottom:10px;">',
+          '<div><h2 style="font-size:1.15rem;margin:0 0 4px;">Supabase Cloud Workspace Authentication (Dual-RLS Postgres 17.6)</h2>',
+          '<p class="panel-sub">Persist multi-device projects, collaborate via live read-only cloud share links, and record immutable SHA-stamped release gate snapshots on <code>bmpqnuaziubpfhkhbqkh</code> (<code>us-west-2</code>).</p></div>',
+          '<button type="button" data-action="toggle-cloud-drawer">Close</button></div>',
+          (cloudState.sharedReadOnlyBanner ? '<p class="finding-item badge-ok" style="margin-bottom:12px;">' + esc(cloudState.sharedReadOnlyBanner) + '</p>' : ''),
+          '<div class="cloud-grid">',
+          '<div class="sub-box" style="margin-bottom:0;"><h3>Email &amp; Password or Google OAuth</h3>',
+          '<div class="field" style="margin-bottom:10px;"><label for="auth-email">Account Email</label><input id="auth-email" type="email" placeholder="builder@studio.com" value="' + esc(cloudState.otpEmailPending) + '"></div>',
+          '<div class="field" style="margin-bottom:12px;"><label for="auth-password">Password (min 6 chars)</label><input id="auth-password" type="password" placeholder="Password"></div>',
+          '<div class="btn-row">',
+          '<button type="button" class="btn-primary" data-action="cloud-signin-password">Sign In</button>',
+          '<button type="button" data-action="cloud-signup-password">Create Account</button>',
+          '<button type="button" data-action="cloud-oauth-google">Continue with Google</button>',
+          '</div></div>',
+          '<div class="sub-box" style="margin-bottom:0;"><h3>Passwordless 8-Digit Email Code</h3>',
+          '<p class="panel-sub" style="margin-bottom:10px;">Works in every browser and preview panel without tab redirects. Enter your email on the left, send an 8-digit code, and verify here.</p>',
+          '<div class="field" style="margin-bottom:12px;"><label for="auth-otp-code">8-Digit Verification Code</label><input class="mono" id="auth-otp-code" type="text" placeholder="12345678"></div>',
+          '<div class="btn-row">',
+          '<button type="button" data-action="cloud-send-otp">Send 8-Digit Code</button>',
+          '<button type="button" class="btn-primary" data-action="cloud-verify-otp">Verify Code &amp; Sync</button>',
+          '</div></div>',
+          '</div>'
+        ].join('');
+        return;
+      }
+
+      var shareUrl = (proj.isSharedLink && proj.shareToken)
+        ? ('https://krosebrook.github.io/ship-workbench/?share=' + encodeURIComponent(proj.shareToken))
+        : '';
+
+      drawer.innerHTML = [
+        '<div class="panel-header" style="margin-bottom:14px;padding-bottom:10px;">',
+        '<div><h2 style="font-size:1.15rem;margin:0 0 4px;">Authenticated Cloud Workspace · ' + esc(cloudState.user.email || cloudState.user.id) + '</h2>',
+        '<p class="panel-sub">Instance: <code>bmpqnuaziubpfhkhbqkh.supabase.co</code> (<code>us-west-2</code>) · Row-Level Security: <code>(select auth.uid()) = owner_id</code> · Active ID: <code>' + esc(proj.id.slice(0, 8)) + '</code></p></div>',
+        '<div class="btn-row">',
+        '<button type="button" class="btn-primary" data-action="cloud-sync-now">Sync Workspace Now</button>',
+        '<button type="button" data-action="cloud-record-snapshot">Record Release Snapshot</button>',
+        '<button type="button" class="btn-danger" data-action="cloud-delete-workspace">Delete Workspace</button>',
+        '<button type="button" data-action="cloud-sign-out">Sign Out</button>',
+        '<button type="button" data-action="toggle-cloud-drawer">Close</button>',
+        '</div></div>',
+        '<div class="cloud-grid">',
+        '<div class="sub-box" style="margin-bottom:0;"><h3>Live Cloud Team / Publisher Share Link</h3>',
+        '<p class="panel-sub" style="margin-bottom:10px;">Generates a capability token backed by <code>public.get_shared_ship_workspace</code> so teammates or publishers can load a read-only live snapshot without exposing other rows.</p>',
+        (shareUrl
+          ? '<input class="mono" type="text" readonly value="' + esc(shareUrl) + '" aria-label="Live cloud share URL" style="margin-bottom:10px;">' +
+            '<div class="btn-row"><button type="button" class="btn-primary" data-action="cloud-copy-share">Copy Share URL</button><button type="button" class="btn-danger" data-action="cloud-revoke-share">Revoke Share Link</button></div>'
+          : '<button type="button" data-action="cloud-enable-share">Enable &amp; Copy Cloud Share Link</button>'),
+        '</div>',
+        '<div class="sub-box" style="margin-bottom:0;"><h3>Immutable Cloud Release Snapshots (' + cloudState.snapshots.length + ')</h3>',
+        (cloudState.snapshots.length === 0
+          ? '<p class="panel-sub">No snapshots recorded for this workspace yet. Click Record Release Snapshot to log a SHA-stamped audit row in Postgres.</p>'
+          : '<div style="max-height:150px;overflow-y:auto;">' + cloudState.snapshots.map(function (sn) {
+              var when = String(sn.created_at || '').slice(0, 16).replace('T', ' ');
+              return '<div class="check-row" style="min-height:36px;padding:6px 4px;justify-content:space-between;">' +
+                '<span class="mono" style="font-size:12px;"><strong>' + esc(sn.semver) + '</strong> · <code>' + esc(String(sn.commit_sha || '').slice(0, 8)) + '</code> · ' + esc(sn.steam_branch) + ' · ' + esc(when) + '</span>' +
+                '<span class="badge ' + (sn.gate_passed ? 'badge-ok' : 'badge-warn') + '">' + (sn.gate_passed ? 'PASS' : 'HOLD') + '</span></div>';
+            }).join('') + '</div>'),
+        '</div>',
+        '</div>'
+      ].join('');
+    }
+
     function renderActivePanel() {
       var panel = document.getElementById('active-tool-panel');
       if (!panel) return;
@@ -1836,6 +2498,14 @@
         panel.innerHTML = [
           '<div class="panel-header"><div><h2>Commit SHA, Release Tag &amp; Steam Depot Parity</h2><p class="panel-sub">Verify that the binary archive you upload to Steamworks matches your exact 40-character git commit SHA, semantic version, and staged beta branch before players touch it.</p></div>',
           '<span class="badge ' + (res.ok ? 'badge-ok' : 'badge-danger') + '">' + (res.ok ? 'PARITY VERIFIED' : res.issues.length + ' MISMATCH(ES)') + '</span></div>',
+          '<div class="sub-box"><h3>Live GitHub Repository Connector (api.github.com)</h3>',
+          '<div class="form-grid" style="margin-bottom:10px;">',
+          '<div class="field"><label for="gh-repo">GitHub Repository (owner/repo)</label><input class="mono" id="gh-repo" type="text" data-bind="githubRepo" value="' + esc(proj.githubRepo || '') + '" placeholder="Krosebrook/loxihart-skills"></div>',
+          '<div class="field"><label for="gh-branch">Target Branch</label><input class="mono" id="gh-branch" type="text" data-bind="githubBranch" value="' + esc(proj.githubBranch || 'main') + '" placeholder="main"></div>',
+          '<div class="field"><label for="gh-ram-pat">Optional Private Repo PAT (RAM-Only, Never Saved)</label><input class="mono" id="gh-ram-pat" type="password" value="' + esc(ramGithubPat) + '" placeholder="ghp_... (kept in memory only)"></div>',
+          '</div>',
+          '<div class="btn-row"><button type="button" class="btn-primary" data-action="pull-github-parity">Pull Live GitHub HEAD, Release Tag &amp; Version</button><button type="button" data-action="cloud-record-snapshot">Record Cloud Release Snapshot</button></div>',
+          '</div>',
           '<div class="form-grid">',
           '<div class="field"><label for="p-sha">git rev-parse HEAD (40-char hex)</label><input class="mono" id="p-sha" type="text" data-bind="parity.commitSha" value="' + esc(proj.parity.commitSha) + '" placeholder="40-character commit SHA"></div>',
           '<div class="field"><label for="p-sem">Semantic Version</label><input class="mono" id="p-sem" type="text" data-bind="parity.semver" value="' + esc(proj.parity.semver) + '" placeholder="v0.4.2"></div>',
@@ -1851,7 +2521,7 @@
           '<div class="field"><label for="p-bhash">Artifact SHA-256 Digest</label><input class="mono" id="p-bhash" type="text" data-bind="parity.binarySha256" value="' + esc(proj.parity.binarySha256) + '" placeholder="64-char hex digest"></div>',
           '</div>',
           '<div class="drop-zone">',
-          '<p style="margin:0 0 10px;"><strong>Local Binary SHA-256 Hasher (RAM-Only Web Crypto):</strong> Choose a build <code>.zip</code>, <code>.pck</code>, or <code>.exe</code> (up to 256 MB) to compute its real SHA-256 locally without uploading a single byte.</p>',
+          '<p style="margin:0 0 10px;"><strong>Client-Side Web Crypto Binary SHA-256 Digest:</strong> Choose a build <code>.zip</code>, <code>.pck</code>, or <code>.exe</code> (up to 256 MB) to compute its SHA-256 digest in Web Crypto and sync the verified release manifest directly to your Supabase Cloud workspace.</p>',
           '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">',
           '<label class="btn-file" for="binary-hash-input">Hash Local Build File<input type="file" id="binary-hash-input" class="sr-only"></label>',
           '<button type="button" data-action="hash-sample-bytes">Test With Sample Build Payload</button>',
@@ -1896,10 +2566,19 @@
         panel.innerHTML = [
           '<div class="panel-header"><div><h2>GitHub Actions 40-Char Commit SHA Pinner &amp; CI Auditor</h2><p class="panel-sub">Mutable tags like @v4 can be moved upstream. Audit workflow YAML for pull_request_target traps and secret dumps, and rewrite known actions to verified 40-character commit SHAs with Dependabot version comments.</p></div>',
           '<span class="badge ' + (ciRes.ok ? 'badge-ok' : 'badge-warn') + '">' + (ciRes.ok ? '40-CHAR SHAS PINNED' : ciRes.findings.length + ' FINDING(S)') + '</span></div>',
-          '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">',
+          '<div class="sub-box"><h3>Live GitHub Workflows &amp; Upstream Action Tag Resolver</h3>',
+          '<div class="form-grid" style="margin-bottom:10px;">',
+          '<div class="field"><label for="gh-wf-repo">GitHub Repository (owner/repo)</label><input class="mono" id="gh-wf-repo" type="text" data-bind="githubRepo" value="' + esc(proj.githubRepo || '') + '" placeholder="Krosebrook/loxihart-skills"></div>',
+          '<div class="field"><label for="gh-wf-branch">Branch</label><input class="mono" id="gh-wf-branch" type="text" data-bind="githubBranch" value="' + esc(proj.githubBranch || 'main') + '" placeholder="main"></div>',
+          '</div>',
+          '<div class="btn-row">',
+          '<button type="button" data-action="list-github-workflows">List Live .github/workflows</button>',
+          '<button type="button" class="btn-primary" data-action="resolve-live-actions">Resolve Unknown Action Tags via GitHub API</button>',
           '<button type="button" class="btn-primary" data-action="apply-pinned-yaml">Apply 40-Char SHA Pins to Editor</button>',
           '<button type="button" data-action="load-risky-yaml">Load Risky PR Workflow Sample</button>',
           '<button type="button" data-action="copy-pinned-yaml">Copy Pinned Workflow</button>',
+          '</div>',
+          (liveGithubWorkflows.length > 0 ? '<div class="btn-row" style="margin-top:10px;"><span class="kicker" style="margin:0;">Load workflow file:</span>' + liveGithubWorkflows.map(function (wf) { return '<button type="button" data-action="load-github-workflow" data-wf-path="' + esc(wf.path) + '">' + esc(wf.name) + '</button>'; }).join('') + '</div>' : ''),
           '</div>',
           renderStructuredFindings(ciRes.findings, 'Every external Action is pinned to a 40-character commit SHA with least-privilege permissions.'),
           '<div class="split-2">',
@@ -2027,7 +2706,7 @@
           '<div class="field"><label>Slot Rule</label><div style="padding-top:8px;font-size:13.5px;color:var(--muted);">' + esc(cVal.spec.rule) + '</div></div>',
           '</div>',
           '<div class="drop-zone">',
-          '<p style="margin:0 0 10px;"><strong>Local Image Inspector:</strong> Load any PNG or JPG from disk (rendered locally on HTML5 Canvas, zero network upload) or generate a synthetic test plate for the selected slot.</p>',
+          '<p style="margin:0 0 10px;"><strong>HTML5 Canvas Pixel &amp; Safe-Zone Inspector:</strong> Load any PNG or JPG artwork to verify dimensions and squint contrast while syncing slot pass status to your cloud workspace, or generate an exact-size test plate.</p>',
           '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">',
           '<label class="btn-file" for="capsule-file-input">Inspect Local Capsule Image<input type="file" id="capsule-file-input" class="sr-only" accept="image/png,image/jpeg,image/webp"></label>',
           '<button type="button" data-action="gen-sample-capsule">Generate Exact-Size Test Plate</button>',
@@ -2145,7 +2824,7 @@
           '<div class="sub-box"><h3>Decision Rule Verdict: <code>' + esc(d30.tier) + '</code></h3>',
           '<p>' + esc(d30.headline) + '</p>',
           '<p class="kicker">Valve Store Timers: Steam Direct 30-day wait (' + (d30.directRemaining === 0 ? 'Cleared' : d30.directRemaining + ' days remaining') + ') · Coming Soon 14-day wait (' + (d30.pageRemaining === 0 ? 'Cleared' : d30.pageRemaining + ' days remaining') + ')</p></div>',
-          '<div class="sub-box"><h3>2027 Showcase &amp; Steam Next Fest Countdown (Feb 2027 Next Fest Canceled)</h3>',
+          '<div class="sub-box"><h3>2027 Festival &amp; Steam Next Fest Countdown (Feb 2027 Next Fest Canceled)</h3>',
           '<div class="table-scroll"><table><thead><tr><th scope="col">Milestone</th><th scope="col">Cutoff Date</th><th scope="col">Days From Check Date</th></tr></thead><tbody>' +
             d30.milestones.map(function (m) {
               return '<tr><td>' + esc(m.name) + '</td><td><code>' + esc(m.date) + '</code></td><td>' + (m.daysLeft >= 0 ? m.daysLeft + ' days' : 'Passed') + '</td></tr>';
@@ -2364,6 +3043,264 @@
       var act = btn.getAttribute('data-action');
       var proj = activeProject();
 
+      if (act === 'toggle-cloud-drawer') {
+        cloudState.drawerOpen = !cloudState.drawerOpen;
+        renderChrome();
+        renderCloudDrawer();
+        return;
+      } else if (act === 'cloud-signin-password' || act === 'cloud-signup-password') {
+        var emEl = document.getElementById('auth-email');
+        var pwEl = document.getElementById('auth-password');
+        var email = emEl ? emEl.value.trim() : '';
+        var password = pwEl ? pwEl.value : '';
+        if (!email || password.length < 6) {
+          showToast('Enter a valid email and a password of at least 6 characters.');
+          return;
+        }
+        cloudState.otpEmailPending = email;
+        var ep = act === 'cloud-signup-password' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
+        supabaseFetch(ep, {
+          method: 'POST',
+          anonOnly: true,
+          body: { email: email, password: password }
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); }).then(function (out) {
+          if (!out.ok) {
+            showToast('Auth failed: ' + (out.data.msg || out.data.error_description || out.data.message || 'Check credentials'));
+            return;
+          }
+          if (out.data.access_token) {
+            saveAuthSession(out.data);
+            showToast('Signed in to Supabase Cloud as ' + email);
+            loadCloudWorkspacesAndSnapshots();
+          } else {
+            showToast('Confirmation sent to ' + email + '. Enter the 8-digit code from your email or click the link.');
+          }
+        }).catch(function (err) {
+          showToast('Cloud auth network error: ' + err.message);
+        });
+        return;
+      } else if (act === 'cloud-oauth-google') {
+        var redir = (window.location && /^https?:/.test(window.location.href))
+          ? (window.location.origin + window.location.pathname)
+          : 'https://krosebrook.github.io/ship-workbench/';
+        var oauthUrl = SUPABASE_CONFIG.url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redir);
+        window.location.assign(oauthUrl);
+        return;
+      } else if (act === 'cloud-send-otp') {
+        var emOtp = document.getElementById('auth-email');
+        var emailTarget = emOtp ? emOtp.value.trim() : '';
+        if (!emailTarget) {
+          showToast('Enter your account email first.');
+          return;
+        }
+        cloudState.otpEmailPending = emailTarget;
+        var redirOtp = (window.location && /^https?:/.test(window.location.href))
+          ? (window.location.origin + window.location.pathname)
+          : 'https://krosebrook.github.io/ship-workbench/';
+        supabaseFetch('/auth/v1/otp', {
+          method: 'POST',
+          anonOnly: true,
+          body: { email: emailTarget, create_user: true, options: { emailRedirectTo: redirOtp } }
+        }).then(function (r) {
+          if (!r.ok) return r.json().then(function (d) { throw new Error(d.msg || d.message || ('HTTP ' + r.status)); });
+          showToast('Sent 8-digit verification code to ' + emailTarget + '.');
+        }).catch(function (err) {
+          showToast('OTP request failed: ' + err.message);
+        });
+        return;
+      } else if (act === 'cloud-verify-otp') {
+        var emV = document.getElementById('auth-email');
+        var codeV = document.getElementById('auth-otp-code');
+        var emailVal = (emV && emV.value.trim()) ? emV.value.trim() : cloudState.otpEmailPending;
+        var tokVal = codeV ? codeV.value.trim() : '';
+        if (!emailVal || !tokVal) {
+          showToast('Enter both your email and the 8-digit verification code.');
+          return;
+        }
+        supabaseFetch('/auth/v1/verify', {
+          method: 'POST',
+          anonOnly: true,
+          body: { type: 'email', email: emailVal, token: tokVal }
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); }).then(function (out) {
+          if (!out.ok || !out.data.access_token) {
+            showToast('Code verification failed: ' + (out.data.msg || out.data.message || 'Invalid or expired code'));
+            return;
+          }
+          saveAuthSession(out.data);
+          showToast('Verified and connected to Supabase Cloud.');
+          loadCloudWorkspacesAndSnapshots();
+        }).catch(function (err) {
+          showToast('Verification error: ' + err.message);
+        });
+        return;
+      } else if (act === 'cloud-sync-now') {
+        syncActiveProjectToCloud(false);
+        return;
+      } else if (act === 'cloud-record-snapshot') {
+        recordCloudReleaseSnapshot();
+        return;
+      } else if (act === 'cloud-enable-share') {
+        proj.isSharedLink = true;
+        proj.shareToken = proj.shareToken || generateShareTokenHex();
+        syncActiveProjectToCloud(true).then(function (ok) {
+          if (ok) {
+            var url = 'https://krosebrook.github.io/ship-workbench/?share=' + encodeURIComponent(proj.shareToken);
+            copyText(url, 'live cloud share URL');
+            renderCloudDrawer();
+          }
+        });
+        return;
+      } else if (act === 'cloud-copy-share') {
+        if (proj.shareToken) {
+          copyText('https://krosebrook.github.io/ship-workbench/?share=' + encodeURIComponent(proj.shareToken), 'live cloud share URL');
+        }
+        return;
+      } else if (act === 'cloud-revoke-share') {
+        proj.isSharedLink = false;
+        proj.shareToken = null;
+        syncActiveProjectToCloud(true).then(function () {
+          renderCloudDrawer();
+          showToast('Revoked cloud share link in Supabase Postgres.');
+        });
+        return;
+      } else if (act === 'cloud-delete-workspace') {
+        if (!cloudState.user || !cloudState.accessToken) return;
+        var delId = proj.id;
+        supabaseFetch('/rest/v1/' + SUPABASE_CONFIG.workspacesTable + '?id=eq.' + encodeURIComponent(delId), {
+          method: 'DELETE'
+        }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          state.projects = state.projects.filter(function (p) { return p.id !== delId; });
+          if (state.projects.length === 0) {
+            state.projects.push(createSampleProject(generateUuidV4(), 'Untitled Game 1', true));
+          }
+          state.activeProjectId = state.projects[0].id;
+          saveState();
+          refreshCloudSnapshots();
+          renderChrome();
+          renderActivePanel();
+          renderCloudDrawer();
+          showToast('Deleted workspace from Supabase Postgres.');
+        }).catch(function (err) {
+          showToast('Delete failed: ' + err.message);
+        });
+        return;
+      } else if (act === 'cloud-sign-out') {
+        supabaseFetch('/auth/v1/logout', { method: 'POST' }).catch(function () {});
+        saveAuthSession(null);
+        cloudState.snapshots = [];
+        cloudState.syncStatus = 'Signed out · Supabase Cloud Online (us-west-2)';
+        renderChrome();
+        renderCloudDrawer();
+        showToast('Signed out of Supabase Cloud.');
+        return;
+      } else if (act === 'pull-github-parity') {
+        showToast('Querying live GitHub REST API...');
+        fetchGithubRepoParity(proj.githubRepo, proj.githubBranch, ramGithubPat).then(function (info) {
+          proj.githubRepo = info.repo;
+          proj.githubBranch = info.branch;
+          proj.parity.commitSha = info.commitSha;
+          if (info.releaseTag) {
+            proj.parity.releaseTag = info.releaseTag;
+            proj.parity.semver = info.releaseTag;
+          }
+          if (info.versionJson) {
+            proj.parity.versionJson = info.versionJson;
+          } else if (info.releaseTag) {
+            proj.parity.versionJson = normalizeVer(info.releaseTag);
+          }
+          saveState();
+          renderChrome();
+          renderActivePanel();
+          showToast('Pulled live HEAD ' + info.commitSha.slice(0, 8) + (info.releaseTag ? (' & tag ' + info.releaseTag) : '') + ' from ' + info.repo);
+        }).catch(function (err) {
+          showToast(err.message);
+        });
+        return;
+      } else if (act === 'list-github-workflows') {
+        (async function () {
+          var slugWf = parseGithubRepoSlug(proj.githubRepo);
+          if (!slugWf) {
+            showToast('Enter a valid GitHub owner/repo first.');
+            return;
+          }
+          var brWf = String(proj.githubBranch || 'main').trim() || 'main';
+          var ghApiRoot = 'https://api.github.com';
+          try {
+            var r = await fetch(ghApiRoot + '/repos/' + encodeURIComponent(slugWf.owner) + '/' + encodeURIComponent(slugWf.repo) + '/contents/.github/workflows?ref=' + encodeURIComponent(brWf), {
+              headers: githubHeaders(ramGithubPat)
+            });
+            if (!r.ok) throw new Error('HTTP ' + r.status + ' listing .github/workflows on ' + slugWf.full);
+            var items = await r.json();
+            liveGithubWorkflows = (Array.isArray(items) ? items : []).filter(function (it) {
+              return it && it.type === 'file' && /\.ya?ml$/i.test(it.name);
+            });
+            renderActivePanel();
+            showToast(liveGithubWorkflows.length > 0 ? ('Found ' + liveGithubWorkflows.length + ' live workflow file(s).') : 'No .yml files found in .github/workflows.');
+          } catch (err) {
+            showToast(err.message);
+          }
+        })();
+        return;
+      } else if (act === 'load-github-workflow') {
+        (async function () {
+          var wfPath = btn.getAttribute('data-wf-path');
+          var slugLoad = parseGithubRepoSlug(proj.githubRepo);
+          if (!slugLoad || !wfPath) return;
+          var brLoad = String(proj.githubBranch || 'main').trim() || 'main';
+          var ghApiRoot = 'https://api.github.com';
+          try {
+            var r = await fetch(ghApiRoot + '/repos/' + encodeURIComponent(slugLoad.owner) + '/' + encodeURIComponent(slugLoad.repo) + '/contents/' + wfPath + '?ref=' + encodeURIComponent(brLoad), {
+              headers: githubHeaders(ramGithubPat)
+            });
+            if (!r.ok) throw new Error('HTTP ' + r.status + ' fetching ' + wfPath);
+            var fileObj = await r.json();
+            if (!fileObj || !fileObj.content) throw new Error('Empty workflow payload');
+            proj.workflowYaml = decodeBase64Utf8(fileObj.content);
+            saveState();
+            renderChrome();
+            renderActivePanel();
+            showToast('Loaded live workflow ' + wfPath + ' from ' + slugLoad.full);
+          } catch (err) {
+            showToast(err.message);
+          }
+        })();
+        return;
+      } else if (act === 'resolve-live-actions') {
+        var linesYaml = String(proj.workflowYaml || '').split('\n');
+        var toResolve = [];
+        linesYaml.forEach(function (ln) {
+          var m = ln.match(/^(\s*-\s*uses:\s*|^\s*uses:\s*)([A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+)@([^\s#]+)/);
+          if (m && !/^[0-9a-f]{40}$/.test(m[3]) && !VERIFIED_ACTION_PINS[m[2]]) {
+            toResolve.push({ slug: m[2], ref: m[3] });
+          }
+        });
+        if (toResolve.length === 0) {
+          proj.workflowYaml = auditAndPinWorkflow(proj.workflowYaml).pinnedYaml;
+          saveState();
+          renderChrome();
+          renderActivePanel();
+          showToast('All Action references already matched verified 40-char commit SHAs.');
+          return;
+        }
+        showToast('Resolving ' + toResolve.length + ' upstream Action tag(s) live via GitHub API...');
+        Promise.all(toResolve.map(function (item) {
+          return resolveGithubActionSha(item.slug, item.ref, ramGithubPat);
+        })).then(function (resolvedList) {
+          resolvedList.forEach(function (r) {
+            VERIFIED_ACTION_PINS[r.actionSlug] = { sha: r.sha, tag: r.tag };
+          });
+          proj.workflowYaml = auditAndPinWorkflow(proj.workflowYaml).pinnedYaml;
+          saveState();
+          renderChrome();
+          renderActivePanel();
+          showToast('Resolved and pinned ' + resolvedList.length + ' live GitHub Action SHA(s).');
+        }).catch(function (err) {
+          showToast('Live Action resolution error: ' + err.message);
+        });
+        return;
+      }
+
       if (act === 'select-tool') {
         state.activeTool = btn.getAttribute('data-tool') || 'parity';
         saveState();
@@ -2375,7 +3312,7 @@
         renderChrome();
         renderActivePanel();
       } else if (act === 'new-project') {
-        var np = createSampleProject('proj_' + Date.now(), 'Untitled Game ' + (state.projects.length + 1), true);
+        var np = createSampleProject(generateUuidV4(), 'Untitled Game ' + (state.projects.length + 1), true);
         state.projects.push(np);
         state.activeProjectId = np.id;
         saveState();
@@ -2545,6 +3482,10 @@
     document.addEventListener('input', function (e) {
       var el = e.target;
       var proj = activeProject();
+      if (el.id === 'gh-ram-pat') {
+        ramGithubPat = el.value || '';
+        return;
+      }
       if (el.id === 'project-name-input') {
         proj.name = el.value || 'Untitled Project';
         saveState();
@@ -2596,7 +3537,8 @@
       var proj = activeProject();
       if (el.id === 'project-select') {
         state.activeProjectId = el.value;
-        saveState();
+        cacheSessionDraft();
+        refreshCloudSnapshots().then(function () { renderCloudDrawer(); });
         renderChrome();
         renderActivePanel();
         return;
@@ -2610,7 +3552,7 @@
             showToast('Invalid workbench project JSON schema.');
             return;
           }
-          imported.id = 'proj_' + Date.now();
+          imported.id = generateUuidV4();
           state.projects.push(imported);
           state.activeProjectId = imported.id;
           saveState();
@@ -2652,6 +3594,7 @@
 
     renderChrome();
     renderActivePanel();
+    initCloudRuntime();
   })();
   </script>
 </body>
