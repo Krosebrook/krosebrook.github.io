@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kyle (@Krosebrook) Open-Source AI Skills and MCP Tools</title>
-  <meta name="description" content="Open-source Claude Code marketplaces, 1-click Claude Duet starter skills, stateless MCP 2025.11 servers, and developer tools built by Kyle (@Krosebrook).">
+  <title>Kyle (@Krosebrook) Open-Source AI Systems and Developer Tools</title>
+  <meta name="description" content="Operational AI systems, deterministic verification runners, cloud-synced ship tooling, 1-click Claude Duet starter skills, and stateless MCP 2025.11 servers built by Kyle (@Krosebrook).">
   <link rel="canonical" href="https://krosebrook.github.io/">
-  <meta property="og:title" content="Kyle (@Krosebrook) Open-Source AI Skills and MCP Tools">
-  <meta property="og:description" content="AI tools, checked against real work. 1-click Claude Duet starter skills, open-source plugin marketplaces, stateless MCP servers, and verification tooling.">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:title" content="Kyle (@Krosebrook) Open-Source AI Systems and Developer Tools">
+  <meta property="og:description" content="Operational AI systems, deterministic verification, and plain-English tooling. Built by Kyle (@Krosebrook).">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://krosebrook.github.io/">
   <script type="application/ld+json">
@@ -24,14 +25,15 @@
         "sameAs": [
           "https://github.com/Krosebrook",
           "https://gist.github.com/Krosebrook",
-          "https://loxihart.com"
+          "https://loxihart.com",
+          "https://abstrekkt.com"
         ]
       },
       {
         "@type": "ProfilePage",
         "@id": "https://krosebrook.github.io/#profilepage",
         "url": "https://krosebrook.github.io/",
-        "name": "Kyle (@Krosebrook) Open-Source AI Skills and MCP Tools",
+        "name": "Kyle (@Krosebrook) Open-Source AI Systems and Developer Tools",
         "dateModified": "2026-12-29",
         "mainEntity": { "@id": "https://krosebrook.github.io/#person" },
         "author": { "@id": "https://krosebrook.github.io/#person" },
@@ -43,12 +45,29 @@
   <style>
     :root {
       --bg: #0b0d0e;
-      --surface: #14181d;
+      --surface: #12161c;
+      --surface-alt: #161b22;
       --ink: #f4f0ea;
-      --muted: #b1bac4;
-      --rule: #2a313b;
-      --accent: #ffbc00;
+      --muted: #9da7b3;
+      --rule: #262d37;
+      --accent: #026bd2;
+      --accent-link: #58a6ff;
+      --signal: #ffbc00;
       --code-bg: #090c10;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f0ea;
+        --surface: #ffffff;
+        --surface-alt: #faf7f2;
+        --ink: #0b0d0e;
+        --muted: #525b65;
+        --rule: #d5cec3;
+        --accent: #026bd2;
+        --accent-link: #0257ac;
+        --signal: #b45309;
+        --code-bg: #efeae1;
+      }
     }
     * { box-sizing: border-box; }
     body {
@@ -61,12 +80,12 @@
       -webkit-font-smoothing: antialiased;
     }
     a {
-      color: var(--accent);
+      color: var(--accent-link);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
     a:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--signal);
       outline-offset: 3px;
       border-radius: 2px;
     }
@@ -74,39 +93,54 @@
       position: absolute;
       left: -9999px;
       top: 8px;
-      background: var(--accent);
-      color: #090c10;
+      background: var(--signal);
+      color: #0b0d0e;
       padding: 8px 14px;
       font-weight: 700;
+      text-decoration: none;
     }
     .skip-link:focus { left: 12px; z-index: 10; }
     header, main, footer {
-      max-width: 960px;
+      max-width: 1020px;
       margin: 0 auto;
       padding: 0 24px;
     }
     header {
-      padding-top: 56px;
-      padding-bottom: 36px;
+      padding-top: 52px;
+      padding-bottom: 34px;
       border-bottom: 1px solid var(--rule);
+    }
+    .hero-lockup {
+      border-left: 4px solid var(--accent);
+      padding-left: 20px;
+      position: relative;
+    }
+    .hero-lockup::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: 0;
+      width: 4px;
+      height: 24px;
+      background: var(--signal);
     }
     .kicker {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
       color: var(--muted);
-      margin: 0 0 12px;
+      margin: 0 0 10px;
     }
     h1 {
-      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-size: clamp(1.9rem, 4.2vw, 2.85rem);
       line-height: 1.15;
       letter-spacing: -0.02em;
-      margin: 0 0 16px;
+      margin: 0 0 14px;
     }
     .lead {
-      max-width: 64ch;
+      max-width: 68ch;
       color: var(--muted);
-      font-size: 1.125rem;
-      margin: 0 0 24px;
+      font-size: 1.08rem;
+      margin: 0 0 22px;
     }
     nav ul {
       list-style: none;
@@ -114,47 +148,64 @@
       margin: 0;
       display: flex;
       flex-wrap: wrap;
-      gap: 18px;
+      gap: 10px 18px;
       font-size: 0.95rem;
     }
+    nav a {
+      display: inline-block;
+      padding: 4px 0;
+      min-height: 36px;
+    }
     section {
-      padding: 40px 0;
+      padding: 38px 0;
       border-bottom: 1px solid var(--rule);
     }
     h2 {
-      font-size: 1.4rem;
-      margin: 0 0 20px;
+      font-size: 1.35rem;
+      margin: 0 0 16px;
       letter-spacing: -0.01em;
+    }
+    .door-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
     }
     .repo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
+      gap: 18px;
     }
     article {
       background: var(--surface);
       border: 1px solid var(--rule);
-      padding: 22px;
+      padding: 20px;
       border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     article h3 {
-      margin: 0 0 6px;
-      font-size: 1.125rem;
+      margin: 0;
+      font-size: 1.1rem;
     }
     .role {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
-      color: var(--muted);
-      margin: 0 0 12px;
+      color: var(--signal);
+      margin: 0;
     }
     article p {
-      margin: 0 0 14px;
+      margin: 0;
       color: var(--ink);
       font-size: 0.95rem;
     }
+    .meta-links {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
     pre {
-      margin: 0;
-      padding: 12px;
+      margin: 4px 0 0;
+      padding: 10px 12px;
       background: var(--code-bg);
       border: 1px solid var(--rule);
       border-radius: 4px;
@@ -162,6 +213,14 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
       color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+    .table-wrap {
+      overflow-x: auto;
     }
     table {
       width: 100%;
@@ -173,6 +232,7 @@
       padding: 12px 10px;
       border-bottom: 1px solid var(--rule);
       vertical-align: top;
+      overflow-wrap: anywhere;
     }
     th {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -190,97 +250,135 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header data-nosnippet>
-    <p class="kicker">Kyle · Chicago, IL · @Krosebrook</p>
-    <h1>AI tools, checked against real work.</h1>
-    <p class="lead">Plain-English Claude Duet starter skills, open-source Claude Code plugin marketplaces, stateless Streamable HTTP MCP servers, and checkpoint-driven coding workflows from Loxihart.</p>
+    <div class="hero-lockup">
+      <p class="kicker">Kyle / @Krosebrook / Chicago, IL / MIT Open Source</p>
+      <h1>Operational AI systems, checked against real work.</h1>
+      <p class="lead">Checkpoint-driven verification runners, portable Claude Code skill packs, cloud-synced release tooling, and stateless Streamable HTTP MCP servers.</p>
+    </div>
     <nav aria-label="Primary" data-nosnippet>
       <ul>
-        <li><a href="/duet.html">Claude Duet Starter Guide</a></li>
+        <li><a href="/duet.html">Claude Duet Guide</a></li>
+        <li><a href="/ship-workbench/">Ship Workbench</a></li>
         <li><a href="https://github.com/Krosebrook">GitHub Profile</a></li>
         <li><a href="https://gist.github.com/Krosebrook">Public Gists</a></li>
-        <li><a href="https://loxihart.com">Loxihart.com</a></li>
+        <li><a href="https://loxihart.com">Loxihart</a></li>
+        <li><a href="https://abstrekkt.com">Abstrekkt</a></li>
         <li><a href="/llms.txt">llms.txt</a></li>
       </ul>
     </nav>
   </header>
 
   <main id="main-content">
+    <section aria-labelledby="doors-heading">
+      <h2 id="doors-heading">Pick your door</h2>
+      <div class="door-grid">
+        <article>
+          <p class="role">BUSINESS &amp; OPS</p>
+          <h3><a href="https://loxihart.com">Loxihart</a></h3>
+          <p>Fixed-scope AI automation and reliability engineering for teams under 200 people.</p>
+        </article>
+        <article>
+          <p class="role">READERS &amp; EVERYDAY AI</p>
+          <h3><a href="https://abstrekkt.com">Abstrekkt</a></h3>
+          <p>Plain-English AI guides, weekly field dispatches, and beginner starter packs.</p>
+        </article>
+        <article>
+          <p class="role">DEVELOPERS &amp; SYSTEMS</p>
+          <h3><a href="https://github.com/Krosebrook">@Krosebrook on GitHub</a></h3>
+          <p>Open-source MIT repositories, SHA-pinned CI workflows, and self-tested utilities.</p>
+        </article>
+      </div>
+    </section>
+
     <section aria-labelledby="distributions-heading">
-      <h2 id="distributions-heading">Which open-source AI distribution fits your setup?</h2>
-      <p><strong>Not a developer or redeeming a Claude Duet guest pass?</strong> Start with the <a href="/duet.html">Claude Duet 7-Day Starter Runbook</a> for the Day-1 onboarding interview prompt, a 7-day Pro usage plan, and 31 starter skill <code>.zip</code> downloads.</p>
-      <p>Choose GUI for web, desktop, mobile, or an editor panel. Choose CLI for a local or remote terminal. Commands below require the indicated runtime.</p>
+      <h2 id="distributions-heading">Which open-source system fits your setup?</h2>
+      <p><strong>Redeeming a Claude Duet guest pass or working in the browser?</strong> Start with the <a href="/duet.html">Claude Duet 7-Day Starter Runbook</a> for the onboarding interview prompt and 31 starter skill <code>.zip</code> downloads.</p>
       <div class="repo-grid">
         <article>
-          <h3><a href="https://github.com/Krosebrook/augmentor-packs"><code>augmentor-packs</code></a></h3>
-          <p class="role">Loxihart Ballast · Everyone + Developers · MIT</p>
-          <p>Fifteen human-first coaching and verification packs (99 everyday skills with 1-click web ZIPs) plus five developer-only Node.js stdio MCP add-ons.</p>
-          <p><a href="https://github.com/Krosebrook/augmentor-packs/blob/main/access/GUI.md">Augmentor Packs GUI guide</a> · <a href="https://github.com/Krosebrook/augmentor-packs/blob/main/access/CLI.md">CLI guide for Augmentor Packs</a></p>
-          <strong>Claude Code CLI</strong>
-          <pre><code>/plugin marketplace add Krosebrook/augmentor-packs</code></pre>
-        </article>
-
-        <article>
-          <h3><a href="https://github.com/Krosebrook/navigating-ai-reality-plugin"><code>navigating-ai-reality-plugin</code></a></h3>
-          <p class="role">Civic Compass · Everyone + Developers · MIT</p>
-          <p>Citizen safety suite with a 1-click Claude.ai / Duet web skill ZIP, a money-guard approval hook, and an eleven-tool stateless MCP 2025.11 server synthesized from 39 research notebooks.</p>
-          <p><a href="https://github.com/Krosebrook/navigating-ai-reality-plugin/blob/main/access/GUI.md">Reality Lens GUI guide</a> · <a href="https://github.com/Krosebrook/navigating-ai-reality-plugin/blob/main/access/CLI.md">CLI guide for Reality Lens</a></p>
-          <strong>Python terminal · HTTP server</strong>
-          <pre><code>python3 reality_lens_http_app.py</code></pre>
-        </article>
-
-        <article>
+          <p class="role">LOXIHART TOOLCHEST / MIT</p>
           <h3><a href="https://github.com/Krosebrook/loxihart-skills"><code>loxihart-skills</code></a></h3>
-          <p class="role">Loxihart Toolchest · Business and Builders · MIT</p>
-          <p>Claude Code marketplace housing 99 first-party ops, AI architecture, engineering, design, and business skills grouped into five domain plugins.</p>
-          <p><a href="https://github.com/Krosebrook/loxihart-skills/blob/main/access/GUI.md">Toolchest GUI guide</a> · <a href="https://github.com/Krosebrook/loxihart-skills/blob/main/access/CLI.md">CLI guide for Toolchest</a></p>
-          <strong>Claude Code CLI</strong>
+          <p>Claude Code marketplace housing 105 first-party portable skills grouped into six domain plugins plus an isolated third-party vendor catalog.</p>
+          <p class="meta-links"><a href="https://github.com/Krosebrook/loxihart-skills/blob/main/access/GUI.md">GUI guide</a> / <a href="https://github.com/Krosebrook/loxihart-skills/blob/main/access/CLI.md">CLI guide</a></p>
           <pre><code>/plugin marketplace add Krosebrook/loxihart-skills</code></pre>
         </article>
 
         <article>
+          <p class="role">LOXIHART RATCHET / DEVELOPERS / MIT</p>
           <h3><a href="https://github.com/Krosebrook/loxihart-ratchet"><code>loxihart-ratchet</code></a></h3>
-          <p class="role">Loxihart Ratchet · Developers Only · MIT</p>
-          <p>Checkpoint-driven workflow for AI coding agents where progress advances only after verified behavior, independent review, and git ledger evidence.</p>
-          <p><a href="https://github.com/Krosebrook/loxihart-ratchet/blob/main/access/GUI.md">Ratchet GUI guide</a> · <a href="https://github.com/Krosebrook/loxihart-ratchet/blob/main/access/CLI.md">CLI guide for Ratchet</a></p>
-          <strong>Claude Code CLI</strong>
+          <p>Checkpoint-driven verification runner for AI coding agents backed by a SHA-256 hash-chained Pawl Ledger and zero-dependency Python stdlib MCP server.</p>
+          <p class="meta-links"><a href="https://github.com/Krosebrook/loxihart-ratchet/blob/main/access/GUI.md">GUI guide</a> / <a href="https://github.com/Krosebrook/loxihart-ratchet/blob/main/access/CLI.md">CLI guide</a></p>
           <pre><code>/plugin marketplace add Krosebrook/loxihart-ratchet</code></pre>
+        </article>
+
+        <article>
+          <p class="role">CIVIC COMPASS / EVERYONE + DEVS / MIT</p>
+          <h3><a href="https://github.com/Krosebrook/navigating-ai-reality-plugin"><code>navigating-ai-reality-plugin</code></a></h3>
+          <p>Citizen safety suite with a 1-click Claude web skill ZIP, money-guard approval hook, and an eleven-tool stateless MCP 2025.11 HTTP server.</p>
+          <p class="meta-links"><a href="https://github.com/Krosebrook/navigating-ai-reality-plugin/blob/main/access/GUI.md">GUI guide</a> / <a href="https://github.com/Krosebrook/navigating-ai-reality-plugin/blob/main/access/CLI.md">CLI guide</a></p>
+          <pre><code>python3 reality_lens_http_app.py</code></pre>
+        </article>
+
+        <article>
+          <p class="role">LOXIHART BALLAST / EVERYONE + DEVS / MIT</p>
+          <h3><a href="https://github.com/Krosebrook/augmentor-packs"><code>augmentor-packs</code></a></h3>
+          <p>Fifteen human-first coaching and verification packs (99 everyday skills with 1-click web ZIPs) plus five Node.js stdio MCP add-ons.</p>
+          <p class="meta-links"><a href="https://github.com/Krosebrook/augmentor-packs/blob/main/access/GUI.md">GUI guide</a> / <a href="https://github.com/Krosebrook/augmentor-packs/blob/main/access/CLI.md">CLI guide</a></p>
+          <pre><code>/plugin marketplace add Krosebrook/augmentor-packs</code></pre>
+        </article>
+
+        <article>
+          <p class="role">CLOUD-SYNCED WEB TOOL / LIVE</p>
+          <h3><a href="/ship-workbench/"><code>/ship-workbench/</code></a></h3>
+          <p>Cloud-synced 12-module release workbench backed by Dual-RLS Supabase Postgres and live GitHub REST API checks for 30-day launch sprints.</p>
+          <p class="meta-links"><a href="/ship-workbench/">Open Ship Workbench</a> / <a href="https://github.com/Krosebrook/krosebrook.github.io">Source repo</a></p>
+          <pre><code>https://krosebrook.github.io/ship-workbench/</code></pre>
+        </article>
+
+        <article>
+          <p class="role">CLAUDE DUET / BEGINNER RUNBOOK</p>
+          <h3><a href="/duet.html"><code>/duet.html</code></a></h3>
+          <p>Seven-day Claude Duet onboarding runbook with the Day-1 interview prompt, practical workflows, and 31 standalone skill ZIP downloads.</p>
+          <p class="meta-links"><a href="/duet.html">Open Duet Runbook</a> / <a href="/llms.txt">Read llms.txt</a></p>
+          <pre><code>https://krosebrook.github.io/duet.html</code></pre>
         </article>
       </div>
     </section>
 
     <section aria-labelledby="infrastructure-heading">
-      <h2 id="infrastructure-heading">How are account governance, Codespaces, and Gist utilities structured?</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Surface</th>
-            <th scope="col">Artifact</th>
-            <th scope="col">What it enforces</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Account defaults</td>
-            <td><a href="https://github.com/Krosebrook/.github"><code>Krosebrook/.github</code></a></td>
-            <td>Inherited <code>SECURITY.md</code>, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, YAML Issue Forms, and PR verification checklist.</td>
-          </tr>
-          <tr>
-            <td>Codespaces bootstrap</td>
-            <td><a href="https://github.com/Krosebrook/dotfiles"><code>Krosebrook/dotfiles</code></a></td>
-            <td>Idempotent shell setup, safe Git config include preserving commit signing, and <code>gh</code> workflow inspection helpers.</td>
-          </tr>
-          <tr>
-            <td>Snippet and Gist pack</td>
-            <td><a href="https://github.com/Krosebrook/Krosebrook/tree/main/gists"><code>Krosebrook/Krosebrook/gists</code></a></td>
-            <td>Self-tested Streamable HTTP MCP probe, GitHub Actions 40-char SHA pin auditor, and CWE-918 DNS SSRF guard alongside <a href="https://gist.github.com/Krosebrook">public gists</a>.</td>
-          </tr>
-        </tbody>
-      </table>
+      <h2 id="infrastructure-heading">How are governance, Codespaces, and self-tested utilities organized?</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Surface</th>
+              <th scope="col">Repository</th>
+              <th scope="col">What it enforces</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Account defaults</td>
+              <td><a href="https://github.com/Krosebrook/.github"><code>Krosebrook/.github</code></a></td>
+              <td>Inherited <code>SECURITY.md</code>, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, YAML Issue Forms, and PR verification checklist.</td>
+            </tr>
+            <tr>
+              <td>Codespaces bootstrap</td>
+              <td><a href="https://github.com/Krosebrook/dotfiles"><code>Krosebrook/dotfiles</code></a></td>
+              <td>Idempotent shell setup, safe Git config include preserving commit signing, and <code>gh</code> workflow inspection helpers.</td>
+            </tr>
+            <tr>
+              <td>Self-tested utilities</td>
+              <td><a href="https://github.com/Krosebrook/Krosebrook/tree/main/gists"><code>Krosebrook/Krosebrook/gists</code></a></td>
+              <td>CI-verified Streamable HTTP MCP probe, GitHub Actions 40-char SHA pin auditor, and CWE-918 DNS SSRF guard alongside <a href="https://gist.github.com/Krosebrook">public gists</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 
   <footer data-nosnippet>
-    <p>Maintained by <a href="https://github.com/Krosebrook">Kyle (@Krosebrook)</a> · <a href="https://loxihart.com">Loxihart</a>. Deployed from <a href="https://github.com/Krosebrook/krosebrook.github.io"><code>Krosebrook/krosebrook.github.io</code></a>.</p>
+    <p>Maintained by <a href="https://github.com/Krosebrook">Kyle (@Krosebrook)</a>. Deployed from <a href="https://github.com/Krosebrook/krosebrook.github.io"><code>Krosebrook/krosebrook.github.io</code></a>.</p>
   </footer>
 </body>
 </html>
