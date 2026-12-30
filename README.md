@@ -2,25 +2,27 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-026BD2)](LICENSE)
 
-Static developer site and open-source index for [Kyle (@Krosebrook)](https://github.com/Krosebrook), built with semantic HTML, WCAG 2.2 AA contrast and focus states, `llms.txt` discovery metadata, and zero runtime JavaScript frameworks on content pages.
+Source repository for [krosebrook.github.io](https://krosebrook.github.io/), the public home for Kyle's plain-English AI starter guides, single-file Claude Duet downloads, and open-source developer tools.
 
-## Live routes
+## What lives on this site
 
-| Route | Purpose |
+| Page | Plain-English purpose |
 | :--- | :--- |
-| [`/`](https://krosebrook.github.io/) | Developer index, repository links, and contact routes |
-| [`/duet.html`](https://krosebrook.github.io/duet.html) | 7-Day Claude Duet Quick-Start and 31-skill 1-click `.zip` catalog |
-| [`/ship-workbench/`](https://krosebrook.github.io/ship-workbench/) | Cloud-synced verification workbench backed by Supabase and GitHub REST API |
-| [`/llms.txt`](https://krosebrook.github.io/llms.txt) | Machine-readable site and repository index for AI tools |
+| [`/`](https://krosebrook.github.io/) | Main front door: pick your lane (business, everyday AI, or developer tools) without wading through code. |
+| [`/duet.html`](https://krosebrook.github.io/duet.html) | 7-Day Claude Duet Quick-Start guide with 31 ready-to-upload starter `.zip` files (no coding needed). |
+| [`/ship-workbench/`](https://krosebrook.github.io/ship-workbench/) | Cloud-synced 12-module launch checklist and release workbench backed by Supabase and GitHub. |
+| [`/llms.txt`](https://krosebrook.github.io/llms.txt) | Clean text index so AI assistants can read the site structure accurately. |
 
-## Deployment
+## Is this safe and up to date?
 
-- `.nojekyll` and `index.html` at the repository root serve automatically on `https://krosebrook.github.io/` from `main` (`/`).
-- `workflows-ready/pages.yml` provides an optional 40-character SHA-pinned GitHub Actions Pages workflow (`actions/checkout`, `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`) if switching Pages source to GitHub Actions.
+- Clean static pages: content pages use semantic HTML and CSS with light/dark theme support and accessible contrast, with zero ad trackers.
+- Maintained in December 2026: deployed automatically from `main` via GitHub Pages.
 
-## Local or Codespaces preview
+## Under the hood (for developers)
 
-Open in GitHub Codespaces (`.devcontainer/devcontainer.json` forwards port `8080`) or run locally:
+- `.nojekyll` and `index.html` at the repository root serve automatically on `https://krosebrook.github.io/`.
+- `workflows-ready/pages.yml` provides an optional 40-character SHA-pinned GitHub Actions Pages workflow if switching Pages source to Actions.
+- Open in GitHub Codespaces (`.devcontainer/devcontainer.json` forwards port `8080`) or preview locally:
 
 ```bash
 python3 -m http.server 8080
