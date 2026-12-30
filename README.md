@@ -9,9 +9,10 @@ Source repository for [krosebrook.github.io](https://krosebrook.github.io/), the
 | Page | Plain-English purpose |
 | :--- | :--- |
 | [`/`](https://krosebrook.github.io/) | Main front door: pick your lane (business, everyday AI, or developer tools) without wading through code. |
-| [`/duet.html`](https://krosebrook.github.io/duet.html) | 7-Day Claude Duet Quick-Start guide with 31 ready-to-upload starter `.zip` files (no coding needed). |
-| [`/ship-workbench/`](https://krosebrook.github.io/ship-workbench/) | Cloud-synced 12-module launch checklist and release workbench backed by Supabase and GitHub. |
-| [`/llms.txt`](https://krosebrook.github.io/llms.txt) | Clean text index so AI assistants can read the site structure accurately. |
+| [`/duet.html`](https://krosebrook.github.io/duet.html) | 7-Day Claude Duet Quick-Start guide with 31 one-click starter `.zip` downloads (11 pre-packaged core archives in `/downloads/` plus 20 on-demand browser-built skill ZIPs). |
+| [`/ship-workbench/`](https://krosebrook.github.io/ship-workbench/) | Cloud-synced 12-module launch checklist and release workbench backed by Dual-RLS Supabase Postgres and live GitHub REST API checks. |
+| [`/llms.txt`](https://krosebrook.github.io/llms.txt) | Clean text index so AI assistants can read the site structure and skill counts accurately. |
+| [`/renta-guy/privacy/`](https://krosebrook.github.io/renta-guy/privacy/) | Android Play Store privacy policy and account-deletion documentation (`/renta-guy/delete-account/`). |
 
 ## Is this safe and up to date?
 
