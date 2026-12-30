@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indie Ship Workbench and Release Gate | Kyle Krosebrook</title>
+  <meta name="description" content="Cloud-synced indie game and web release workbench backed by Dual-RLS Supabase Postgres and live GitHub REST API verification: commit SHA to Steam depot parity, 40-char Action SHA pinning, save guards, capsule squint lab, and Day-30 diagnostics.">
+  <link rel="canonical" href="https://krosebrook.github.io/ship-workbench/">
+  <meta property="og:title" content="Indie Ship Workbench and Release Gate | Kyle Krosebrook">
+  <meta property="og:description" content="Twelve cloud-synced build-integrity and launch-readiness augmentors backed by Dual-RLS Supabase Postgres and live GitHub API checks: SHA parity, Git LFS, Action SHA pinning, save guards, capsule squint lab, and Day-30 scoreboard.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://krosebrook.github.io/ship-workbench/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://krosebrook.github.io/#person",
+        "name": "Kyle A. Rosebrook",
+        "alternateName": "Krosebrook",
+        "homeLocation": { "@type": "Place", "name": "Chicago, IL" },
+        "url": "https://krosebrook.github.io/",
+        "sameAs": [
+          "https://github.com/Krosebrook",
+          "https://gist.github.com/Krosebrook",
+          "https://loxihart.com"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://krosebrook.github.io/ship-workbench/#webpage",
+        "url": "https://krosebrook.github.io/ship-workbench/",
+        "name": "Indie Ship Workbench and Release Gate",
+        "dateModified": "2026-12-29",
+        "author": { "@id": "https://krosebrook.github.io/#person" },
+        "reviewedBy": { "@id": "https://krosebrook.github.io/#person" }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://krosebrook.github.io/ship-workbench/#app",
+        "name": "Indie Ship Workbench",
+        "url": "https://krosebrook.github.io/ship-workbench/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "isAccessibleForFree": true,
+        "dateModified": "2026-12-29",
+        "author": { "@id": "https://krosebrook.github.io/#person" },
+        "reviewedBy": { "@id": "https://krosebrook.github.io/#person" },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b0d0e;
+      --surface: #14181d;
+      --surface-alt: #1b2129;
+      --ink: #f4f0ea;
+      --muted: #b1bac4;
+      --rule: #2a313b;
+      --accent: #ffbc00;
+      --accent-ink: #090c10;
+      --ok: #3fb950;
+      --ok-bg: #112618;
+      --warn: #e3b341;
+      --warn-bg: #29210e;
+      --danger: #f85149;
+      --danger-bg: #2c1315;
+      --code-bg: #090c10;
+      --radius: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * {
+      box-sizing: border-box;
+      overflow-wrap: anywhere;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 10px 16px;
+      font-weight: 700;
+      border-radius: 4px;
+    }
+    .skip-link:focus {
+      left: 12px;
+      z-index: 50;
+    }
+    .shell-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    header.site-header {
+      padding-top: 28px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    h1 {
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+    }
+    .lead {
+      max-width: 68ch;
+      color: var(--muted);
+      font-size: 1rem;
+      margin: 0 0 16px;
+    }
+    nav.primary-nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.92rem;
+    }
+    .project-bar {
+      margin-top: 18px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .project-controls,
+    .project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    label.inline-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="url"],
+    select,
+    textarea {
+      background: var(--code-bg);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 9px 11px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      min-height: 44px;
+      width: 100%;
+    }
+    textarea.mono,
+    input.mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    .project-controls select,
+    .project-controls input[type="text"] {
+      width: auto;
+      min-width: 185px;
+    }
+    button,
+    .btn-file {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover,
+    .btn-file:hover {
+      border-color: var(--accent);
+    }
+    button.btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button.btn-danger {
+      background: var(--danger-bg);
+      color: #ffb4b0;
+      border-color: var(--danger);
+    }
+    .cloud-drawer {
+      margin-top: 12px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+    }
+    .cloud-drawer[hidden] {
+      display: none;
+    }
+    .cloud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .readiness-strip {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #8ce99a;
+    }
+    .badge-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+      color: #ffd479;
+    }
+    .badge-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #ffa8a4;
+    }
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 22px;
+      padding: 24px 0 36px;
+      border-bottom: 1px solid var(--rule);
+    }
+    @media (max-width: 920px) {
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .rail-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .pillar-filter {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .pillar-filter button {
+      min-height: 38px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .pillar-filter button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .tool-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    @media (max-width: 920px) {
+      .tool-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      }
+    }
+    .tool-tab {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--rule);
+      font-weight: 600;
+    }
+    .tool-tab[aria-selected="true"] {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .tool-dot {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid var(--rule);
+    }
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .panel-header h2 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
+    .panel-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+      max-width: 68ch;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .split-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sub-box {
+      background: var(--code-bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .sub-box h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+    pre.code-out {
+      margin: 0;
+      padding: 12px;
+      background: #06080b;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--rule);
+      min-height: 44px;
+    }
+    .check-row:last-child {
+      border-bottom: none;
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .finding-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .finding-item {
+      padding: 9px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      font-size: 13.5px;
+    }
+    .drop-zone {
+      border: 1px dashed var(--accent);
+      background: var(--code-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .squint-stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-start;
+      margin-top: 12px;
+    }
+    .squint-box {
+      background: #0f141b;
+      border: 1px solid var(--rule);
+      padding: 10px;
+      border-radius: 4px;
+    }
+    .squint-box canvas,
+    .hero-canvas-wrap canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--rule);
+    }
+    .grayscale-preview {
+      filter: grayscale(100%) contrast(1.05);
+    }
+    section.ref-section {
+      padding: 34px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    section.ref-section h2 {
+      font-size: 1.3rem;
+      margin: 0 0 14px;
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+    }
+    .toast-region {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 60;
+      max-width: 360px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 13.5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    .toast-region[hidden] {
+      display: none;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    footer.site-footer {
+      padding: 28px 0 52px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-nosnippet>
+    <div class="shell-wrap">
+      <div class="header-top">
+        <div>
+          <p class="kicker">Kyle · Chicago, IL · @Krosebrook · Cloud-Synced Release &amp; Launch Workbench</p>
+          <h1>Indie Ship Workbench</h1>
+          <p class="lead">Twelve cloud-synced release-integrity and storefront craft augmentors backed by Dual-RLS Supabase Postgres and live GitHub REST API verification. Pull live commit SHAs and workflow pins from GitHub, verify binary SHA-256 digests via Web Crypto, guard save migrations and Steam Deck cloud exclusions, test capsule legibility at 120x45, record immutable release snapshots, and export your repo pack in one click.</p>
+        </div>
+      </div>
+
+      <nav class="primary-nav" aria-label="Primary" data-nosnippet>
+        <ul>
+          <li><a href="#workspace-anchor">Interactive Workbench</a></li>
+          <li><a href="#steamworks-specs-heading">Steamworks Asset Specs</a></li>
+          <li><a href="#day30-thresholds-heading">Day-30 &amp; 2027 Fest Thresholds</a></li>
+          <li><a href="https://krosebrook.github.io/">Home</a></li>
+          <li><a href="https://krosebrook.github.io/duet.html">Claude Duet Runbook</a></li>
+          <li><a href="https://github.com/Krosebrook">GitHub Profile</a></li>
+        </ul>
+      </nav>
+
+      <div class="project-bar" data-nosnippet>
+        <div class="project-controls">
+          <label class="inline-label" for="project-select">Project</label>
+          <select id="project-select" aria-label="Active project"></select>
+          <input type="text" id="project-name-input" aria-label="Rename active project" placeholder="Project title">
+          <button type="button" id="btn-new-project" data-action="new-project">+ New Project</button>
+          <button type="button" id="btn-reset-demo" data-action="reset-demo">Load Sample</button>
+        </div>
+        <div class="project-actions">
+          <button type="button" id="btn-toggle-cloud" data-action="toggle-cloud-drawer" aria-expanded="false" aria-controls="cloud-drawer">Cloud Sync &amp; Auth</button>
+          <label class="btn-file" for="import-json-input">
+            Import JSON
+            <input type="file" id="import-json-input" class="sr-only" accept=".json,application/json">
+          </label>
+          <button type="button" id="btn-export-json" data-action="export-json">Export JSON</button>
+          <button type="button" class="btn-primary" id="btn-download-zip" data-action="download-zip">Download Repo &amp; Ship Pack (.zip)</button>
+        </div>
+      </div>
+
+      <div id="cloud-drawer" class="cloud-drawer" role="region" aria-label="Supabase Cloud Authentication and Workspace Sync" data-nosnippet hidden></div>
+
+      <div class="readiness-strip" id="readiness-strip" data-nosnippet></div>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell-wrap">
+    <div id="workspace-anchor" class="workbench-grid">
+      <aside class="rail-card" aria-label="Workbench modules" data-nosnippet>
+        <div class="pillar-filter" role="group" aria-label="Filter modules by pillar">
+          <button type="button" data-action="filter-pillar" data-pillar="all" aria-pressed="true">All (12)</button>
+          <button type="button" data-action="filter-pillar" data-pillar="eng" aria-pressed="false">Repo/Gate (7)</button>
+          <button type="button" data-action="filter-pillar" data-pillar="craft" aria-pressed="false">Launch (5)</button>
+        </div>
+        <div class="tool-list" id="tool-tab-list" role="tablist" aria-label="Augmentor tools"></div>
+      </aside>
+
+      <section class="panel-card" id="active-tool-panel" role="tabpanel" aria-live="polite"></section>
+    </div>
+
+    <section class="ref-section" aria-labelledby="steamworks-specs-heading">
+      <h2 id="steamworks-specs-heading">Which Steamworks graphical asset dimensions and safe zones are required before store review?</h2>
+      <p>Valve rejects legacy capsule dimensions. Every store and library capsule must use PG-13 artwork and contain only cover art plus a legible game title (zero review quotes or promotional text), while the 3840 x 1240 Library Hero forbids all text and keeps focal character faces inside its centered 860 x 380 safe zone.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Surface</th>
+              <th scope="col">Asset Slot</th>
+              <th scope="col">Required Pixels</th>
+              <th scope="col">Verification Rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Storefront</td>
+              <td>Header Capsule</td>
+              <td><code>920 x 430</code></td>
+              <td>Required; cover art and legible logo only, zero review quotes or extra strings.</td>
+            </tr>
+            <tr>
+              <td>Storefront</td>
+              <td>Small Capsule</td>
+              <td><code>462 x 174</code></td>
+              <td>Required; logo fills frame so auto-generated <code>184 x 69</code> and <code>120 x 45</code> stay readable.</td>
+            </tr>
+            <tr>
+              <td>Storefront</td>
+              <td>Main Capsule</td>
+              <td><code>1232 x 706</code></td>
+              <td>Required; primary carousel cover art with high-contrast logotype.</td>
+            </tr>
+            <tr>
+              <td>Storefront</td>
+              <td>Vertical Capsule</td>
+              <td><code>748 x 896</code></td>
+              <td>Required; gameplay-readable vertical art and clear title contrast.</td>
+            </tr>
+            <tr>
+              <td>Storefront</td>
+              <td>Screenshots (5 to 8)</td>
+              <td><code>1920 x 1080</code> min (16:9)</td>
+              <td>Required; show active HUD, distinct mechanics, and player verbs rather than cutscenes.</td>
+            </tr>
+            <tr>
+              <td>Library</td>
+              <td>Library Capsule</td>
+              <td><code>600 x 900</code></td>
+              <td>Required; vertical box art with logo (Steam auto-generates <code>300 x 450</code> PNG).</td>
+            </tr>
+            <tr>
+              <td>Library</td>
+              <td>Library Hero</td>
+              <td><code>3840 x 1240</code> (.png)</td>
+              <td>Required; zero text allowed; keep critical faces inside centered <code>860 x 380</code> safe area.</td>
+            </tr>
+            <tr>
+              <td>Library</td>
+              <td>Library Logo &amp; Header</td>
+              <td><code>1280w</code> or <code>720h</code> PNG + <code>920 x 430</code></td>
+              <td>Required; transparent PNG logo layered over Library Hero plus <code>920 x 430</code> Library Header.</td>
+            </tr>
+            <tr>
+              <td>Client Icons</td>
+              <td>Shortcut &amp; App Icons</td>
+              <td><code>256 x 256</code> (.png/.ico) + <code>184 x 184</code> (.jpg)</td>
+              <td>Required desktop and community icons legible at taskbar scale.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ref-section" aria-labelledby="day30-thresholds-heading">
+      <h2 id="day30-thresholds-heading">How do Day-30 wishlist velocity, demo retention, and 2027 festival cutoffs govern your 1.0 release date?</h2>
+      <p>Steam enforces a mandatory 30-day wait after paying the Steam Direct fee and a 14-day public Coming Soon minimum before any title can release. After Valve moved Popular Upcoming near 100,000 wishlists in June 2026 and canceled February 2027 Steam Next Fest on November 30, 2026, pre-launch visibility centers on the 60-day Personalized Calendar window (8,000 to 30,000 wishlists) and June 14 to 21, 2027 Steam Next Fest.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Day-30 Signal</th>
+              <th scope="col">Benchmark Diagnosis</th>
+              <th scope="col">Recommended Runway &amp; Gate Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>3,000+ wishlists in 14 days, 60+ min median demo playtime</td>
+              <td>Gold-tier hook conversion and strong retention</td>
+              <td>Lock a firm 1.0 release date 60 days out to feed Steam Personalized Calendar traffic, or carry momentum into June 2027 Next Fest.</td>
+            </tr>
+            <tr>
+              <td>500 to 2,000 wishlists, 45+ min median demo playtime</td>
+              <td>Core loop holds players; top-of-funnel awareness needs time</td>
+              <td>Hold 1.0; enter GAMES.GG Indie Fest (by Jan 10, 2027) and MISSED Fest (by Feb 22, 2027), and register by April 25, 2027 for June 14-21, 2027 Steam Next Fest (Press Preview build due May 10).</td>
+            </tr>
+            <tr>
+              <td>Under 500 wishlists and under 20 min median demo playtime</td>
+              <td>Bronze-tier page conversion or early onboarding drop-off</td>
+              <td>Do not lock 1.0 or spend your one-time Next Fest slot; rework capsule legibility, top-5 tags, and the opening 10 minutes of play first.</td>
+            </tr>
+            <tr>
+              <td>Zero cash runway forcing Day-30 1.0 launch</td>
+              <td>Hard financial constraint overrides wishlist accumulation</td>
+              <td>Time creator videos for launch morning and prioritize 10 legitimate paid user reviews in 48 hours (complimentary code reviews do not count toward Steam's 10-review visibility threshold).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" data-nosnippet hidden></div>
+
+  <footer class="site-footer" data-nosnippet>
+    <div class="shell-wrap">
+      <p>Built by <a href="https://github.com/Krosebrook">Kyle (@Krosebrook)</a>. Backed by Dual-RLS Supabase Postgres 17.6 (<code>us-west-2</code>) and live GitHub REST API checks; binary hashing runs via Web Crypto before syncing verified release manifests and immutable snapshots to your cloud workspace. Deployed from <a href="https://github.com/Krosebrook/krosebrook.github.io"><code>Krosebrook/krosebrook.github.io</code></a>.</p>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var VERIFIED_ACTION_PINS = {
+      'actions/checkout': { sha: '11bd71901bbe5b1630ceea73d27597364c9af683', tag: 'v4.2.2' },
+      'actions/setup-node': { sha: '39370e3970a6d050c480ffad4ff0ed4d3fdee5af', tag: 'v4.1.0' },
+      'actions/upload-artifact': { sha: 'b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882', tag: 'v4.4.3' },
+      'actions/download-artifact': { sha: 'fa0a91b85d4f404e444e00e005971372dc801d16', tag: 'v4.1.8' },
+      'actions/setup-python': { sha: '0b93645e9fea7318ecaed2b359559ac225c90a2b', tag: 'v5.3.0' },
+      'actions/cache': { sha: '6849a6489940f00c2f30c0fb92c6274307ccb58a', tag: 'v4.1.2' },
+      'github/codeql-action/init': { sha: 'f09c1c0a94de965c15400f5634aa42fac8fb8f88', tag: 'v3.27.5' },
+      'github/codeql-action/analyze': { sha: 'f09c1c0a94de965c15400f5634aa42fac8fb8f88', tag: 'v3.27.5' },
+      'softprops/action-gh-release': { sha: 'c95fe1489396fe8a9eb87c0abf8aa5b2ef267fda', tag: 'v2.2.1' },
+      'actions/configure-pages': { sha: '983d7736d9b0ae728b81ab479565c72886d7745b', tag: 'v5.0.0' },
+      'actions/upload-pages-artifact': { sha: '56afc609e74202658d3ffba0e8f6dda462b719fa', tag: 'v3.0.1' },
+      'actions/deploy-pages': { sha: 'd6db90164ac5ed86f2b6aed7e0febac5b3c0c03e', tag: 'v4.0.5' }
+    };
+
+    var CAPSULE_SPECS = {
+      header_capsule: { label: 'Store Header Capsule', width: 920, height: 430, noText: false, rule: 'Art + legible logo only; zero quotes or extra promo copy.' },
+      small_capsule: { label: 'Store Small Capsule', width: 462, height: 174, noText: false, rule: 'Logo fills frame so auto-scaled 184x69 and 120x45 stay readable.' },
+      main_capsule: { label: 'Store Main Capsule', width: 1232, height: 706, noText: false, rule: 'Featured carousel art + high-contrast logotype, PG-13.' },
+      vertical_capsule: { label: 'Store Vertical Capsule', width: 748, height: 896, noText: false, rule: 'Gameplay-centric vertical key art + legible title.' },
+      library_capsule: { label: 'Library Capsule', width: 600, height: 900, noText: false, rule: 'Vertical library box art with logo (auto-scales 300x450).' },
+      library_hero: { label: 'Library Hero (Safe Zone 860x380)', width: 3840, height: 1240, noText: true, safeZone: { x: 1490, y: 430, width: 860, height: 380 }, rule: 'Zero text allowed; keep focal character faces inside centered 860x380 safe area.' },
+      library_logo: { label: 'Library Logo Overlay', width: 1280, height: 720, noText: false, flexibleLogo: true, rule: 'Transparent PNG 1280px wide and/or 720px tall.' },
+      shortcut_icon: { label: 'Client Shortcut Icon', width: 256, height: 256, noText: false, rule: '256x256 PNG or ICO readable at desktop shortcut size.' },
+      app_icon: { label: 'Community App Icon', width: 184, height: 184, noText: false, rule: '184x184 JPG readable in tiny activity lists.' }
+    };
+
+    var STORE_CHECKLIST_ITEMS = [
+      { id: 'c1', cat: 'Store Capsules', label: 'Header Capsule (920 x 430 px) exported with zero quotes' },
+      { id: 'c2', cat: 'Store Capsules', label: 'Small Capsule (462 x 174 px) tested at 120 x 45 squint size' },
+      { id: 'c3', cat: 'Store Capsules', label: 'Main Capsule (1232 x 706 px) PG-13 key art verified' },
+      { id: 'c4', cat: 'Store Capsules', label: 'Vertical Capsule (748 x 896 px) title contrast checked' },
+      { id: 'c5', cat: 'Store Capsules', label: 'Page Background (1438 x 810 px) & Event Cover (800 x 450 px)' },
+      { id: 'c6', cat: 'Library & Icons', label: 'Library Capsule (600 x 900 px) with legible title' },
+      { id: 'c7', cat: 'Library & Icons', label: 'Library Hero (3840 x 1240 px PNG) zero text, 860x380 safe zone' },
+      { id: 'c8', cat: 'Library & Icons', label: 'Library Logo (1280w or 720h transparent PNG)' },
+      { id: 'c9', cat: 'Library & Icons', label: 'Library Header Capsule (920 x 430 px)' },
+      { id: 'c10', cat: 'Library & Icons', label: 'Shortcut Icon (256 x 256) & App Icon (184 x 184 JPG)' },
+      { id: 'c11', cat: 'Page Copy & Media', label: 'Steam Direct fee paid (starts mandatory 30-day release clock)' },
+      { id: 'c12', cat: 'Page Copy & Media', label: 'Gameplay-first trailer lands core hook in first 5 seconds' },
+      { id: 'c13', cat: 'Page Copy & Media', label: '5 to 8 HUD-on screenshots (1920 x 1080 min, 16:9)' },
+      { id: 'c14', cat: 'Page Copy & Media', label: 'Short description states genre + player verb + twist (zero lore)' },
+      { id: 'c15', cat: 'Page Copy & Media', label: 'About This Game copy paired with 3-4 looping GIFs' },
+      { id: 'c16', cat: 'Press Kit', label: 'One-screen plain-text fact sheet (price, window, contact, links)' },
+      { id: 'c17', cat: 'Press Kit', label: 'One-sentence hook & 100-word pasteable summary' },
+      { id: 'c18', cat: 'Press Kit', label: 'Transparent PNG logos (light, dark, color) for thumbnails' },
+      { id: 'c19', cat: 'Press Kit', label: 'Downloadable trailer MP4 + music-free 60fps gameplay B-roll' },
+      { id: 'c20', cat: 'Press Kit', label: '3 to 5 looping gameplay GIFs under 5 MB for outreach emails' }
+    ];
+
+    var RELEASE_GATE_CHECKS = [
+      'Staged and booted candidate build on private Steam beta branch (or preview URL) before default',
+      'Verified 60-second rollback target (previous depot build ID or prior deployment version pinned)',
+      'Tested fresh boot on a clean OS user profile with zero existing save folder or dev registry keys',
+      'In-game "Copy Crash / Player.log Path" support button tested and stamps short commit SHA',
+      'Verified offline / airplane-mode launch does not hang on telemetry or leaderboard timeouts',
+      'Confirmed controller + keyboard/mouse focus navigation works at 1280x800 (Steam Deck) and 1080p'
+    ];
+
+    var TOOL_DEFS = [
+      { id: 'parity', pillar: 'eng', title: 'Commit & Depot Parity' },
+      { id: 'repo', pillar: 'eng', title: 'Repo & Git LFS Setup' },
+      { id: 'actions', pillar: 'eng', title: 'Actions 40-Char SHA Pin' },
+      { id: 'saves', pillar: 'eng', title: 'Save & Steam Cloud Guard' },
+      { id: 'gate', pillar: 'eng', title: 'Pre-Ship Secret & Debug Gate' },
+      { id: 'licenses', pillar: 'eng', title: 'Font & Content-ID Licenses' },
+      { id: 'hotfix', pillar: 'eng', title: 'Hotfix Triage & Patch Notes' },
+      { id: 'capsules', pillar: 'craft', title: 'Capsule Squint & Hero Safe Lab' },
+      { id: 'hook', pillar: 'craft', title: '5-Second Hook & Page Checklist' },
+      { id: 'playtest', pillar: 'craft', title: 'Playtest Friction Logger' },
+      { id: 'outreach', pillar: 'craft', title: 'Creator Fit & 2-Sentence Pitch' },
+      { id: 'day30', pillar: 'craft', title: 'Day-30 Scoreboard & 2027 Fests' }
+    ];
+
+    // Pure Engine Functions (exposed on WorkbenchCore for deterministic Node testing)
+    function normalizeVer(v) {
+      return String(v || '').trim().replace(/^v/i, '');
+    }
+
+    async function computeSha256Hex(arrayBuffer) {
+      var subtle = (typeof crypto !== 'undefined' && crypto.subtle) ? crypto.subtle : null;
+      if (!subtle) throw new Error('Web Crypto subtle SHA-256 unavailable');
+      var hashBuf = await subtle.digest('SHA-256', arrayBuffer);
+      var bytes = new Uint8Array(hashBuf);
+      var hex = '';
+      for (var i = 0; i < bytes.length; i++) {
+        hex += bytes[i].toString(16).padStart(2, '0');
+      }
+      return hex;
+    }
+
+    function evaluateParity(cfg) {
+      var issues = [];
+      var sha = String(cfg.commitSha || '').trim();
+      if (!/^[0-9a-f]{40}$/.test(sha)) {
+        issues.push('Commit SHA must be an exact 40-character lowercase git rev-parse HEAD hex digest (no -dirty suffix or short hash).');
+      }
+      var vSem = normalizeVer(cfg.semver);
+      var vTag = normalizeVer(cfg.releaseTag);
+      var vJson = normalizeVer(cfg.versionJson);
+      if (!vSem || vSem !== vTag || vSem !== vJson) {
+        issues.push('Version drift detected: semantic version (' + (cfg.semver || 'empty') + '), GitHub Release tag (' + (cfg.releaseTag || 'empty') + '), and version.json (' + (cfg.versionJson || 'empty') + ') must match.');
+      }
+      if (cfg.steamBranch === 'default') {
+        issues.push('Direct SetLive to "default" branch blocked: stage and smoke-test on "beta" or "playtest" branch first.');
+      }
+      var bHash = String(cfg.binarySha256 || '').trim().toLowerCase();
+      if (!/^[0-9a-f]{64}$/.test(bHash)) {
+        issues.push('Local build archive SHA-256 digest (64 hex chars) has not been verified yet.');
+      }
+      if (!/^\d{4,10}$/.test(String(cfg.appId || '').trim()) || !/^\d{4,10}$/.test(String(cfg.depotId || '').trim())) {
+        issues.push('Steam AppID and DepotID must be numeric Steamworks identifiers.');
+      }
+      var shortSha = /^[0-9a-f]{7,40}$/.test(sha) ? sha.slice(0, 8) : 'UNPINNED';
+      var appId = String(cfg.appId || '1000000').trim();
+      var depotId = String(cfg.depotId || '1000001').trim();
+      var branch = cfg.steamBranch || 'beta';
+      var desc = (cfg.semver || 'v0.1.0') + ' (' + shortSha + ') sha256:' + (bHash ? bHash.slice(0, 12) : 'pending');
+
+      var appBuildVdf = [
+        '"AppBuild"',
+        '{',
+        '\t"AppID"\t"' + appId + '"',
+        '\t"Desc"\t"' + desc + '"',
+        '\t"BuildOutput"\t"..\\\\output\\\\"',
+        '\t"ContentRoot"\t"..\\\\content\\\\"',
+        '\t"SetLive"\t"' + branch + '"',
+        '\t"Preview"\t"0"',
+        '\t"Depots"',
+        '\t{',
+        '\t\t"' + depotId + '"\t"depot_build_' + depotId + '.vdf"',
+        '\t}',
+        '}'
+      ].join('\n');
+
+      var depotBuildVdf = [
+        '"DepotBuildConfig"',
+        '{',
+        '\t"DepotID"\t"' + depotId + '"',
+        '\t"FileMapping"',
+        '\t{',
+        '\t\t"LocalPath"\t"*"',
+        '\t\t"DepotPath"\t"."',
+        '\t\t"recursive"\t"1"',
+        '\t}',
+        '\t"FileExclusion"\t"*.pdb"',
+        '\t"FileExclusion"\t"*.tmp"',
+        '\t"FileExclusion"\t".env*"',
+        '}'
+      ].join('\n');
+
+      var manifestJson = JSON.stringify({
+        schema: 'indie-ship-release-manifest/v1',
+        generatedAt: '2026-12-29',
+        version: cfg.semver || 'v0.1.0',
+        gitCommitSha: sha,
+        githubReleaseTag: cfg.releaseTag || '',
+        versionJson: cfg.versionJson || '',
+        artifactSha256: bHash,
+        steam: { appId: appId, depotId: depotId, stagedBranch: branch }
+      }, null, 2);
+
+      return {
+        ok: issues.length === 0,
+        issues: issues,
+        appBuildVdf: appBuildVdf,
+        depotBuildVdf: depotBuildVdf,
+        manifestJson: manifestJson
+      };
+    }
+
+    function generateRepoBootstrap(engine, projectTitle) {
+      var slug = String(projectTitle || 'indie-game').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'indie-game';
+      var commonIgnore = [
+        '# OS & Secrets',
+        '.DS_Store',
+        'Thumbs.db',
+        '.env',
+        '.env.*',
+        '!.env.example',
+        '*.pem',
+        '*.key',
+        'artifacts/',
+        'output/'
+      ];
+      var engineIgnore = {
+        godot: ['# Godot 4', '.godot/', 'export_presets.cfg', '*.translation', 'builds/', '*.import'],
+        unity: ['# Unity', '[Ll]ibrary/', '[Tt]emp/', '[Oo]bj/', '[Bb]uild/', '[Bb]uilds/', '[Ll]ogs/', 'UserSettings/', '*.csproj', '*.sln'],
+        unreal: ['# Unreal Engine 5', 'Binaries/', 'DerivedDataCache/', 'Intermediate/', 'Saved/', 'Build/', '*.VC.db', '*.opensdf'],
+        web: ['# Web / Vite / Three.js', 'node_modules/', 'dist/', '.vite/', 'coverage/', '*.tsbuildinfo', 'playwright-report/']
+      }[engine] || [];
+
+      var gitignore = engineIgnore.concat([''], commonIgnore).join('\n') + '\n';
+
+      var lfsExts = ['*.png', '*.jpg', '*.webp', '*.psd', '*.aseprite', '*.wav', '*.ogg', '*.mp3', '*.flac', '*.mp4', '*.webm', '*.fbx', '*.glb', '*.gltf', '*.blend', '*.ttf', '*.otf', '*.pck', '*.pak'];
+      var gitattributes = [
+        '# Normalize text line endings to LF so shell and shader scripts never break cross-platform',
+        '* text=auto eol=lf',
+        '*.bat text eol=crlf',
+        '',
+        '# Lock binary art, audio, 3D, and package archives in Git LFS before commit 1 hits 100 MB'
+      ].concat(lfsExts.map(function (ext) {
+        return ext + ' filter=lfs diff=lfs merge=lfs -text';
+      })).join('\n') + '\n';
+
+      var editorconfig = [
+        'root = true',
+        '',
+        '[*]',
+        'charset = utf-8',
+        'end_of_line = lf',
+        'insert_final_newline = true',
+        'trim_trailing_whitespace = true',
+        'indent_style = space',
+        'indent_size = 2'
+      ].join('\n') + '\n';
+
+      var npmrc = [
+        'min-release-age=7',
+        'ignore-scripts=true',
+        'save-exact=true',
+        'audit-level=high'
+      ].join('\n') + '\n';
+
+      var runbook = [
+        '# ' + (projectTitle || 'Project') + ' Ship & Rollback Runbook (' + slug + ')',
+        '',
+        '## 1. Pre-Build Invariants',
+        '- Confirm clean working tree: `git status --porcelain` must return empty.',
+        '- Record 40-char commit SHA: `git rev-parse HEAD` must match `version.json` and Steam `AppBuild` description.',
+        '- Confirm Git LFS objects hydrated: `git lfs ls-files` shows zero pointer stubs in build output.',
+        '',
+        '## 2. Staged Release Sequence',
+        '1. Build release artifact and compute `sha256sum` into `release-manifest.sha256.json`.',
+        '2. Upload to Steam `beta` branch (never directly to `default`).',
+        '3. Test fresh boot on clean OS user profile + Steam Deck 1280x800 resolution.',
+        '4. Verify existing Demo/Playtest save files upgrade cleanly without data loss.',
+        '5. Promote tested build ID from `beta` to `default` inside Steamworks.',
+        '',
+        '## 3. 60-Second Emergency Rollback',
+        '- Steamworks -> Builds -> Select prior verified Build ID -> Set Live on `default` branch immediately.',
+        '- Post short build-stamped notice acknowledging rollback before debugging root cause on `hotfix/*`.'
+      ].join('\n') + '\n';
+
+      return {
+        gitignore: gitignore,
+        gitattributes: gitattributes,
+        editorconfig: editorconfig,
+        npmrc: npmrc,
+        runbook: runbook
+      };
+    }
+
+    function auditAndPinWorkflow(yamlText) {
+      var raw = String(yamlText || '');
+      var findings = [];
+      if (/pull_request_target\s*:/i.test(raw) && /github\.event\.pull_request\.head\./i.test(raw)) {
+        findings.push({
+          severity: 'ERROR',
+          code: 'UNSAFE_PR_TARGET',
+          msg: 'pull_request_target checks out untrusted PR head code with base repo write/secret privileges.'
+        });
+      }
+      if (/toJson\s*\(\s*secrets\s*\)/i.test(raw)) {
+        findings.push({
+          severity: 'ERROR',
+          code: 'SECRETS_DUMP',
+          msg: 'Workflow serializes toJson(secrets), exposing all repository secrets to logs or exfiltration.'
+        });
+      }
+      if (!/^\s*permissions\s*:/m.test(raw)) {
+        findings.push({
+          severity: 'WARN',
+          code: 'MISSING_PERMISSIONS',
+          msg: 'Missing top-level least-privilege `permissions: contents: read` block.'
+        });
+      }
+
+      var lines = raw.split('\n');
+      var pinnedLines = [];
+      var mutableCount = 0;
+
+      if (!/^\s*permissions\s*:/m.test(raw)) {
+        var insertedPerm = false;
+        var tempLines = [];
+        for (var p = 0; p < lines.length; p++) {
+          tempLines.push(lines[p]);
+          if (!insertedPerm && /^jobs\s*:/i.test(lines[p].trim())) {
+            tempLines.splice(tempLines.length - 1, 0, 'permissions:', '  contents: read', '');
+            insertedPerm = true;
+          }
+        }
+        lines = tempLines;
+      }
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        var m = line.match(/^(\s*-\s*uses:\s*|^\s*uses:\s*)([A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+)@([^\s#]+)(.*)$/);
+        if (m) {
+          var prefix = m[1];
+          var actionSlug = m[2];
+          var ref = m[3];
+          if (!/^[0-9a-f]{40}$/.test(ref)) {
+            mutableCount++;
+            var known = VERIFIED_ACTION_PINS[actionSlug];
+            if (known) {
+              pinnedLines.push(prefix + actionSlug + '@' + known.sha + ' # ' + known.tag);
+              if (actionSlug === 'actions/checkout') {
+                var nextLine = lines[i + 1] || '';
+                var indentMatch = line.match(/^(\s*)/);
+                var baseIndent = indentMatch ? indentMatch[1] : '      ';
+                if (!/^\s*with\s*:/.test(nextLine)) {
+                  pinnedLines.push(baseIndent + '  with:');
+                  pinnedLines.push(baseIndent + '    persist-credentials: false');
+                } else {
+                  var lookahead = lines.slice(i + 1, i + 7).join('\n');
+                  if (!/persist-credentials\s*:/.test(lookahead)) {
+                    pinnedLines.push(nextLine);
+                    pinnedLines.push(baseIndent + '    persist-credentials: false');
+                    i += 1;
+                  }
+                }
+              }
+              continue;
+            } else {
+              findings.push({
+                severity: 'WARN',
+                code: 'UNKNOWN_ACTION_SHA',
+                msg: 'Action `' + actionSlug + '@' + ref + '` uses a mutable ref not in offline dictionary; look up its 40-char tag commit SHA on GitHub.'
+              });
+            }
+          }
+        }
+        if (/toJson\s*\(\s*secrets\s*\)/i.test(line)) {
+          pinnedLines.push('      # [STRIPPED BY WORKBENCH: removed unsafe toJson(secrets) echo]');
+          continue;
+        }
+        pinnedLines.push(line);
+      }
+
+      if (mutableCount > 0) {
+        findings.unshift({
+          severity: 'ERROR',
+          code: 'MUTABLE_ACTION_TAG',
+          msg: 'Found ' + mutableCount + ' mutable tag/branch Action reference(s); pin to 40-character commit SHAs.'
+        });
+      }
+
+      return {
+        ok: findings.filter(function (f) { return f.severity === 'ERROR'; }).length === 0,
+        findings: findings,
+        pinnedYaml: pinnedLines.join('\n')
+      };
+    }
+
+    function auditSaveAndCloud(cfg) {
+      var ver = Math.max(1, parseInt(cfg.schemaVersion, 10) || 1);
+      var cfgFile = String(cfg.configFilename || 'settings.cfg').trim();
+      var deckSafe = !cfg.configInSaveDir;
+      var warnings = [];
+      if (!deckSafe) {
+        warnings.push('Steam Deck display clobber risk: `' + cfgFile + '` sits inside your synced Steam Auto-Cloud directory. Exclude `' + cfgFile + '` or move hardware settings to `local_config/` so Desktop 4K settings do not break 1280x800 handheld boots.');
+      }
+      if (!cfg.atomicWrite) {
+        warnings.push('Non-atomic direct overwrite enabled: a crash or Alt+F4 mid-write truncates the player save to 0 bytes. Write to `.sav.tmp`, flush, backup `.sav.bak`, then atomic rename.');
+      }
+
+      var migratorCode = '';
+      if (cfg.engine === 'godot') {
+        migratorCode = [
+          '# Godot 4 Atomic Versioned Save Guard (schema_version = ' + ver + ')',
+          'const CURRENT_SCHEMA_VERSION := ' + ver,
+          '',
+          'func save_player_state(path: String, payload: Dictionary) -> Error:',
+          '\tpayload["schema_version"] = CURRENT_SCHEMA_VERSION',
+          '\tvar tmp_path := path + ".tmp"',
+          '\tvar f := FileAccess.open(tmp_path, FileAccess.WRITE)',
+          '\tif f == null: return FileAccess.get_open_error()',
+          '\tf.store_string(JSON.stringify(payload))',
+          '\tf.flush()',
+          '\tf.close()',
+          '\tif FileAccess.file_exists(path):',
+          '\t\tDirAccess.copy_absolute(path, path + ".bak")',
+          '\treturn DirAccess.rename_absolute(tmp_path, path)',
+          '',
+          'func migrate_save(raw: Dictionary) -> Dictionary:',
+          '\tvar v := int(raw.get("schema_version", 1))',
+          '\twhile v < CURRENT_SCHEMA_VERSION:',
+          '\t\t# Upcast step v -> v + 1 without deleting unknown player keys',
+          '\t\tv += 1',
+          '\traw["schema_version"] = CURRENT_SCHEMA_VERSION',
+          '\treturn raw'
+        ].join('\n');
+      } else {
+        migratorCode = [
+          '// Atomic Versioned Save Migrator (schema_version = ' + ver + ')',
+          'import fs from "node:fs";',
+          'export const CURRENT_SCHEMA_VERSION = ' + ver + ';',
+          '',
+          'export function migrateSave(doc) {',
+          '  const next = { ...doc };',
+          '  let v = Number(next.schema_version || 1);',
+          '  while (v < CURRENT_SCHEMA_VERSION) {',
+          '    if (v === 1) next.inventory = next.inventory ?? [];',
+          '    v += 1;',
+          '  }',
+          '  next.schema_version = CURRENT_SCHEMA_VERSION;',
+          '  return next;',
+          '}',
+          '',
+          'export function writeSaveAtomic(targetPath, data) {',
+          '  const payload = JSON.stringify(migrateSave(data), null, 2);',
+          '  const tmpPath = `${targetPath}.tmp`;',
+          '  fs.writeFileSync(tmpPath, payload, "utf8");',
+          '  if (fs.existsSync(targetPath)) fs.copyFileSync(targetPath, `${targetPath}.bak`);',
+          '  fs.renameSync(tmpPath, targetPath);',
+          '}'
+        ].join('\n');
+      }
+
+      var cloudRules = [
+        'Steam Auto-Cloud Root: {64BitSteamID}/saves/',
+        'Include Pattern: ' + (cfg.savePattern || '*.sav'),
+        'Explicit Exclusion 1: ' + cfgFile + ' (keep resolution/GPU prefs device-local)',
+        'Explicit Exclusion 2: *.tmp, *.log, crash_dumps/*'
+      ].join('\n');
+
+      return {
+        deckSafe: deckSafe && Boolean(cfg.atomicWrite),
+        warnings: warnings,
+        migratorCode: migratorCode,
+        cloudRules: cloudRules
+      };
+    }
+
+    function scanReleaseConfig(snippet, checksArray) {
+      var text = String(snippet || '');
+      var blockers = [];
+      if (/\b(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?\b/i.test(text)) {
+        blockers.push('Detected local Loopback endpoint (`localhost` or `127.0.0.1`) in production config.');
+      }
+      if (/\b(?:GOD_MODE|UNLOCK_ALL_LEVELS|DEV_CHEAT_MENU|SKIP_AUTH)\s*[:=]\s*true\b/i.test(text)) {
+        blockers.push('Detected active developer cheat/bypass flag (`true`) in production snippet.');
+      }
+      if (/\b(?:AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|SUPABASE_SERVICE_ROLE_KEY)\b/.test(text)) {
+        blockers.push('Detected exposed secret credential or service-role token in client-reachable config (CWE-312).');
+      }
+      var checks = Array.isArray(checksArray) ? checksArray : [];
+      var unchecked = checks.filter(function (c) { return !c; }).length;
+      if (unchecked > 0) {
+        blockers.push(unchecked + ' mandatory pre-ship gate verification item(s) remain unchecked.');
+      }
+      return {
+        ready: blockers.length === 0,
+        blockers: blockers
+      };
+    }
+
+    function evaluateLicenses(items) {
+      var list = Array.isArray(items) ? items : [];
+      var issues = [];
+      var blocks = [
+        'THIRD-PARTY SOFTWARE, FONT & AUDIO NOTICES',
+        'Generated: 2026-12-29',
+        '============================================================',
+        ''
+      ];
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        var lic = String(it.license || '');
+        if (/desktop-only/i.test(lic)) {
+          issues.push('`' + it.name + '` carries a Desktop-Only font EULA; embedding `.ttf/.otf` inside a shipped game binary violates distribution rights.');
+        }
+        if (!it.cleared || /unverified/i.test(lic)) {
+          issues.push('`' + it.name + '` (' + it.kind + ') is not cleared for distribution / streamer Content-ID safety.');
+        }
+        blocks.push('Asset: ' + it.name + ' (' + it.kind + ')');
+        blocks.push('Author / Holder: ' + (it.author || 'Unspecified'));
+        blocks.push('License: ' + lic);
+        blocks.push('');
+      }
+      if (list.length === 0) {
+        issues.push('Add at least your UI font and audio sources so THIRD_PARTY_NOTICES.txt is auditable.');
+      }
+      return {
+        ok: issues.length === 0,
+        issues: issues,
+        noticesTxt: blocks.join('\n')
+      };
+    }
+
+    function compilePatchNotes(bugs, commitSha, versionStr) {
+      var list = Array.isArray(bugs) ? bugs : [];
+      var shortSha = String(commitSha || '').trim().slice(0, 8) || 'unpinned';
+      var p0Open = list.filter(function (b) { return b.severity === 'P0' && !b.fixed; });
+      var fixed = list.filter(function (b) { return b.fixed; });
+      var queued = list.filter(function (b) { return !b.fixed; });
+
+      var lines = [
+        (versionStr || 'v0.1.0') + ' Hotfix & Build Notes [Build ' + shortSha + ']',
+        'Branch Promotion Rule: Stage on `beta` -> Verify existing saves load -> Promote to `default`.',
+        '',
+        'Fixed in this build:'
+      ];
+      if (fixed.length === 0) {
+        lines.push('- (No resolved items marked yet)');
+      } else {
+        for (var i = 0; i < fixed.length; i++) {
+          lines.push('- [' + fixed[i].severity + '] ' + fixed[i].title);
+        }
+      }
+      if (queued.length > 0) {
+        lines.push('', 'Queued for next scheduled balance/polish batch:');
+        for (var j = 0; j < queued.length; j++) {
+          lines.push('- [' + queued[j].severity + '] ' + queued[j].title);
+        }
+      }
+      return {
+        p0OpenCount: p0Open.length,
+        ok: p0Open.length === 0,
+        patchNotes: lines.join('\n')
+      };
+    }
+
+    function validateCapsuleDimensions(slotKey, width, height) {
+      var spec = CAPSULE_SPECS[slotKey] || CAPSULE_SPECS.header_capsule;
+      var w = Number(width) || 0;
+      var h = Number(height) || 0;
+      var matches = false;
+      if (spec.flexibleLogo) {
+        matches = (w === 1280 || h === 720) && w > 0 && h > 0;
+      } else {
+        matches = (w === spec.width && h === spec.height);
+      }
+      return {
+        slotKey: slotKey,
+        spec: spec,
+        matches: matches,
+        safeZone: spec.safeZone || null,
+        message: matches
+          ? 'Exact match: ' + w + ' x ' + h + ' px satisfies ' + spec.label + '.'
+          : 'Dimension mismatch: got ' + w + ' x ' + h + ' px, expected ' + spec.width + ' x ' + spec.height + ' px for ' + spec.label + '.'
+      };
+    }
+
+    function auditStoreHook(hookText, tags) {
+      var text = String(hookText || '').trim();
+      var words = text ? text.split(/\s+/) : [];
+      var issues = [];
+      if (words.length < 8 || words.length > 34) {
+        issues.push('Keep the one-sentence hook between 8 and 34 words (currently ' + words.length + ' words).');
+      }
+      if (/\b(?:in a world|ancient|embark|revolutionary|unparalleled|destiny|awakens|realm of)\b/i.test(text)) {
+        issues.push('Cut lore-dump and hype words ("in a world", "ancient", "embark", "revolutionary"); lead with genre + active player verb + mechanical twist.');
+      }
+      var cleanTags = (Array.isArray(tags) ? tags : []).map(function (t) { return String(t || '').trim(); }).filter(Boolean);
+      if (cleanTags.length < 5) {
+        issues.push('Lock at least 5 specific subgenre/mechanic tags (currently ' + cleanTags.length + ') so Steam Personalized Calendar matches comparable games.');
+      }
+      if (cleanTags.some(function (t) { return /^indie$/i.test(t); })) {
+        issues.push('Replace generic "Indie" in your top 5 tags with a specific subgenre or camera/mechanic tag (e.g., "Roguelike Deckbuilder", "Automation", " Sokoban").');
+      }
+      return {
+        ok: issues.length === 0,
+        wordCount: words.length,
+        issues: issues
+      };
+    }
+
+    function summarizePlaytests(sessions) {
+      var list = (Array.isArray(sessions) ? sessions : []).filter(function (s) { return Number(s.minutes) >= 0; });
+      if (list.length === 0) {
+        return { count: 0, medianMinutes: 0, topFrictionCategory: 'None logged', readyForPublicDemo: false };
+      }
+      var mins = list.map(function (s) { return Number(s.minutes) || 0; }).sort(function (a, b) { return a - b; });
+      var mid = Math.floor(mins.length / 2);
+      var median = mins.length % 2 === 1 ? mins[mid] : Math.round((mins[mid - 1] + mins[mid]) / 2);
+
+      var counts = {};
+      for (var i = 0; i < list.length; i++) {
+        var cat = list[i].category || 'Uncategorized';
+        if (cat !== 'Core Loop Click') {
+          counts[cat] = (counts[cat] || 0) + 1;
+        }
+      }
+      var topCat = 'None (clean sessions)';
+      var topVal = 0;
+      Object.keys(counts).forEach(function (k) {
+        if (counts[k] > topVal) {
+          topVal = counts[k];
+          topCat = k;
+        }
+      });
+
+      return {
+        count: list.length,
+        medianMinutes: median,
+        topFrictionCategory: topCat,
+        readyForPublicDemo: list.length >= 5 && median >= 20
+      };
+    }
+
+    function buildCreatorPitch(cfg) {
+      var missing = [];
+      if (!String(cfg.creatorName || '').trim()) missing.push('Creator name');
+      if (!String(cfg.recentVideo || '').trim()) missing.push('Specific recent video/game they covered (30-second anti-spam proof)');
+      if (!String(cfg.gameTitle || '').trim()) missing.push('Your game title');
+      if (!String(cfg.mechanicSixWords || '').trim()) missing.push('Concrete 6-word mechanic hook');
+      if (!cfg.customDomain) missing.push('Custom studio sender address confirmed');
+      if (!cfg.gifUnder5Mb) missing.push('Looping gameplay GIF under 5 MB ready to paste inline');
+
+      var s1 = 'I watched your ' + (cfg.recentVideo || '{RECENT_GAME}') + ' run last week and figured ' + (cfg.gameTitle || '{GAME_TITLE}') + '\'s ' + (cfg.mechanicSixWords || '{MECHANIC}') + ' fits the exact kind of systems you break on stream.';
+      var s2 = 'Your Steam activation code is below with zero embargo, and raw 60fps B-roll plus transparent logos sit in the press folder if you want to take a swing at it.';
+      var body = s1 + ' ' + s2;
+      var sentences = body.split(/[.!?]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+
+      var emailText = [
+        'Subject: ' + (cfg.gameTitle || '{GAME_TITLE}') + ' Steam code (' + (cfg.genreHook || 'tactical indie') + ' for fans of ' + (cfg.compGame || '{COMP_GAME}') + ')',
+        '',
+        'Hi ' + (cfg.creatorName || '{CREATOR}') + ',',
+        '',
+        body,
+        '',
+        'Steam code: ' + (cfg.steamKey || 'XXXX-XXXX-XXXX') + ' (activates live build immediately)',
+        'Steam page: ' + (cfg.steamUrl || 'https://store.steampowered.com/app/000000'),
+        'Press kit (60fps B-roll, GIFs, logos): ' + (cfg.pressKitUrl || 'https://example.com/press')
+      ].join('\n');
+
+      return {
+        unlocked: missing.length === 0,
+        missing: missing,
+        bodySentenceCount: sentences.length,
+        emailText: emailText
+      };
+    }
+
+    function daysBetween(d1Str, d2Str) {
+      var a = new Date(d1Str + 'T00:00:00Z');
+      var b = new Date(d2Str + 'T00:00:00Z');
+      if (isNaN(a.getTime()) || isNaN(b.getTime())) return 0;
+      return Math.floor((b.getTime() - a.getTime()) / 86400000);
+    }
+
+    function evaluateDay30(cfg) {
+      var evalDate = cfg.evalDate || '2026-12-29';
+      var directDays = daysBetween(cfg.steamDirectDate || evalDate, evalDate);
+      var pageDays = daysBetween(cfg.pageLiveDate || evalDate, evalDate);
+      var directRemaining = Math.max(0, 30 - directDays);
+      var pageRemaining = Math.max(0, 14 - pageDays);
+      var storeTimersCleared = directRemaining === 0 && pageRemaining === 0;
+
+      var wl14 = Number(cfg.wishlists14d) || 0;
+      var totalWl = Number(cfg.totalWishlists) || 0;
+      var playMin = Number(cfg.medianPlaytimeMin) || 0;
+
+      var tier = 'REWORK_HOOK_AND_ONBOARDING';
+      var headline = 'Hold 1.0 and do not burn Next Fest yet: rework capsule, tags, and opening 10 minutes.';
+      if (cfg.forceShip) {
+        tier = 'FORCED_DAY30_SURVIVAL';
+        headline = 'Cash-runway forced 1.0: time creator videos for launch window and secure 10 paid user reviews in 48h (free codes do not count).';
+      } else if (wl14 >= 3000 && playMin >= 60) {
+        tier = 'LOCK_60DAY_CALENDAR_WINDOW';
+        headline = 'Gold-tier velocity: set a firm 1.0 date 60 days out to feed Steam Personalized Calendar (8k-30k target) or ride into June 2027 Next Fest.';
+      } else if (wl14 >= 500 || playMin >= 45 || totalWl >= 800) {
+        tier = 'HOLD_FOR_NEXT_FEST';
+        headline = 'Retention works, awareness needs runway: hold 1.0, stack winter fests, and register by April 25, 2027 for June 14-21, 2027 Steam Next Fest.';
+      }
+
+      var milestones = [
+        { name: 'GAMES.GG Indie Fest application cutoff', date: '2027-01-10', daysLeft: daysBetween(evalDate, '2027-01-10') },
+        { name: 'MISSED Fest playable prototype/demo deadline', date: '2027-02-22', daysLeft: daysBetween(evalDate, '2027-02-22') },
+        { name: 'June 2027 Steam Next Fest registration closes', date: '2027-04-25', daysLeft: daysBetween(evalDate, '2027-04-25') },
+        { name: 'June 2027 Next Fest Press Preview build review due', date: '2027-05-10', daysLeft: daysBetween(evalDate, '2027-05-10') },
+        { name: 'June 2027 Steam Next Fest opens (10:00 AM PT)', date: '2027-06-14', daysLeft: daysBetween(evalDate, '2027-06-14') }
+      ];
+
+      return {
+        storeTimersCleared: storeTimersCleared,
+        directRemaining: directRemaining,
+        pageRemaining: pageRemaining,
+        tier: tier,
+        headline: headline,
+        milestones: milestones
+      };
+    }
+
+    // Zero-dependency IEEE 802.3 CRC-32 + PKZIP STORE Archive Builder
+    var CRC_TABLE = (function () {
+      var tbl = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        tbl[n] = c >>> 0;
+      }
+      return tbl;
+    })();
+
+    function crc32Bytes(u8) {
+      var crc = 0xFFFFFFFF;
+      for (var i = 0; i < u8.length; i++) {
+        crc = CRC_TABLE[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildPkZip(entries) {
+      var enc = new TextEncoder();
+      var localParts = [];
+      var centralParts = [];
+      var offset = 0;
+
+      for (var i = 0; i < entries.length; i++) {
+        var nameBytes = enc.encode(entries[i].name);
+        var dataBytes = entries[i].content instanceof Uint8Array
+          ? entries[i].content
+          : enc.encode(String(entries[i].content || ''));
+        var crc = crc32Bytes(dataBytes);
+        var size = dataBytes.length;
+
+        var lh = new Uint8Array(30 + nameBytes.length);
+        var lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8 flag
+        lv.setUint16(8, 0, true);      // STORE (0)
+        lv.setUint16(10, 0x6000, true);
+        lv.setUint16(12, 0x599D, true); // 2026-12-29 DOS date
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+
+        localParts.push(lh, dataBytes);
+
+        var ch = new Uint8Array(46 + nameBytes.length);
+        var cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0x6000, true);
+        cv.setUint16(14, 0x599D, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+        centralParts.push(ch);
+
+        offset += lh.length + dataBytes.length;
+      }
+
+      var centralSize = centralParts.reduce(function (acc, p) { return acc + p.length; }, 0);
+      var eocd = new Uint8Array(22);
+      var ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      var total = offset + centralSize + 22;
+      var out = new Uint8Array(total);
+      var pos = 0;
+      localParts.concat(centralParts, [eocd]).forEach(function (chunk) {
+        out.set(chunk, pos);
+        pos += chunk.length;
+      });
+      return out;
+    }
+
+    var SUPABASE_CONFIG = {
+      url: 'https://bmpqnuaziubpfhkhbqkh.supabase.co',
+      publishableKey: 'sb_publishable_aaL2UW_3jAWl00MtiNTdRg_9dealhyJ',
+      projectRef: 'bmpqnuaziubpfhkhbqkh',
+      region: 'us-west-2',
+      workspacesTable: 'ship_workbench_workspaces',
+      snapshotsTable: 'ship_workbench_release_snapshots',
+      sharedRpc: 'get_shared_ship_workspace'
+    };
+
+    function parseGithubRepoSlug(rawInput) {
+      var raw = String(rawInput || '').trim();
+      if (!raw) return null;
+      raw = raw.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+      var parts = raw.split('/');
+      if (parts.length < 2) return null;
+      var owner = parts[0].trim();
+      var repo = parts[1].trim();
+      if (!/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repo)) return null;
+      return { owner: owner, repo: repo, full: owner + '/' + repo };
+    }
+
+    function githubHeaders(ramPat) {
+      var h = { 'Accept': 'application/vnd.github+json' };
+      var tok = String(ramPat || '').trim();
+      if (tok) h['Authorization'] = 'Bearer ' + tok;
+      return h;
+    }
+
+    function decodeBase64Utf8(b64) {
+      var clean = String(b64 || '').replace(/\s+/g, '');
+      var bin = atob(clean);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function fetchGithubRepoParity(repoInput, branchInput, ramPat, customFetch) {
+      var parsed = parseGithubRepoSlug(repoInput);
+      if (!parsed) throw new Error('Enter a valid GitHub owner/repo slug (for example Krosebrook/loxihart-skills).');
+      var fx = customFetch || fetch;
+      var branch = String(branchInput || 'main').trim() || 'main';
+      var headers = githubHeaders(ramPat);
+      var base = 'https://api.github.com/repos/' + encodeURIComponent(parsed.owner) + '/' + encodeURIComponent(parsed.repo);
+
+      var commitRes = await fx(base + '/commits/' + encodeURIComponent(branch), { headers: headers });
+      if (!commitRes.ok) {
+        throw new Error('GitHub commit lookup returned HTTP ' + commitRes.status + ' for ' + parsed.full + '@' + branch);
+      }
+      var commitData = await commitRes.json();
+      var headSha = String(commitData.sha || '').toLowerCase();
+
+      var releaseTag = '';
+      var relRes = await fx(base + '/releases/latest', { headers: headers });
+      if (relRes.ok) {
+        var relData = await relRes.json();
+        releaseTag = String(relData.tag_name || '').trim();
+      } else {
+        var tagsRes = await fx(base + '/tags?per_page=1', { headers: headers });
+        if (tagsRes.ok) {
+          var tagsArr = await tagsRes.json();
+          if (Array.isArray(tagsArr) && tagsArr[0] && tagsArr[0].name) {
+            releaseTag = String(tagsArr[0].name).trim();
+          }
+        }
+      }
+
+      var versionStr = '';
+      var verRes = await fx(base + '/contents/version.json?ref=' + encodeURIComponent(branch), { headers: headers });
+      if (verRes.ok) {
+        var verFile = await verRes.json();
+        if (verFile && verFile.content) {
+          try {
+            var vj = JSON.parse(decodeBase64Utf8(verFile.content));
+            versionStr = String(vj.version || vj.build || '').trim();
+          } catch (e) {}
+        }
+      }
+      if (!versionStr) {
+        var pkgRes = await fx(base + '/contents/package.json?ref=' + encodeURIComponent(branch), { headers: headers });
+        if (pkgRes.ok) {
+          var pkgFile = await pkgRes.json();
+          if (pkgFile && pkgFile.content) {
+            try {
+              var pj = JSON.parse(decodeBase64Utf8(pkgFile.content));
+              versionStr = String(pj.version || '').trim();
+            } catch (e2) {}
+          }
+        }
+      }
+
+      return {
+        repo: parsed.full,
+        branch: branch,
+        commitSha: headSha,
+        releaseTag: releaseTag,
+        versionJson: versionStr
+      };
+    }
+
+    async function resolveGithubActionSha(actionSlug, ref, ramPat, customFetch) {
+      var cleanSlug = String(actionSlug || '').trim();
+      var parts = cleanSlug.split('/');
+      if (parts.length < 2) throw new Error('Invalid Action slug: ' + cleanSlug);
+      var baseRepo = parts[0] + '/' + parts[1];
+      var cleanRef = String(ref || '').trim();
+      var fx = customFetch || fetch;
+      var headers = githubHeaders(ramPat);
+      var apiBase = 'https://api.github.com/repos/' + baseRepo;
+
+      var tagRefRes = await fx(apiBase + '/git/ref/tags/' + encodeURIComponent(cleanRef), { headers: headers });
+      if (tagRefRes.ok) {
+        var refObj = await tagRefRes.json();
+        if (refObj && refObj.object && refObj.object.sha) {
+          if (refObj.object.type === 'tag') {
+            var annRes = await fx(apiBase + '/git/tags/' + refObj.object.sha, { headers: headers });
+            if (annRes.ok) {
+              var annObj = await annRes.json();
+              if (annObj && annObj.object && annObj.object.sha) {
+                return { actionSlug: cleanSlug, tag: cleanRef, sha: String(annObj.object.sha).toLowerCase() };
+              }
+            }
+          }
+          return { actionSlug: cleanSlug, tag: cleanRef, sha: String(refObj.object.sha).toLowerCase() };
+        }
+      }
+
+      var commitFallback = await fx(apiBase + '/commits/' + encodeURIComponent(cleanRef), { headers: headers });
+      if (commitFallback.ok) {
+        var cData = await commitFallback.json();
+        if (cData && cData.sha && /^[0-9a-f]{40}$/i.test(cData.sha)) {
+          return { actionSlug: cleanSlug, tag: cleanRef, sha: String(cData.sha).toLowerCase() };
+        }
+      }
+      throw new Error('Could not resolve 40-char commit SHA for ' + cleanSlug + '@' + cleanRef);
+    }
+
+    function isUuid(v) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v || ''));
+    }
+
+    function generateUuidV4() {
+      if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+        return crypto.randomUUID();
+      }
+      var buf = new Uint8Array(16);
+      crypto.getRandomValues(buf);
+      buf[6] = (buf[6] & 0x0f) | 0x40;
+      buf[8] = (buf[8] & 0x3f) | 0x80;
+      var hex = '';
+      for (var i = 0; i < 16; i++) hex += buf[i].toString(16).padStart(2, '0');
+      return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+    }
+
+    function generateShareTokenHex() {
+      var buf = new Uint8Array(16);
+      crypto.getRandomValues(buf);
+      var out = '';
+      for (var i = 0; i < buf.length; i++) out += buf[i].toString(16).padStart(2, '0');
+      return out;
+    }
+
+    function computeReadinessCounts(proj) {
+      var parity = evaluateParity(proj.parity || {});
+      var ci = auditAndPinWorkflow(proj.workflowYaml || '');
+      var saves = proj.saves || {};
+      var saveRes = auditSaveAndCloud({
+        schemaVersion: saves.schemaVersion,
+        savePattern: saves.savePattern,
+        configFilename: saves.configFilename,
+        configInSaveDir: saves.configInSaveDir,
+        atomicWrite: saves.atomicWrite,
+        engine: proj.engine
+      });
+      var gate = proj.gate || { checks: [], configSnippet: '' };
+      var gateRes = scanReleaseConfig(gate.configSnippet, gate.checks);
+      var licRes = evaluateLicenses(proj.licenses || []);
+      var bugRes = compilePatchNotes(proj.bugs || [], (proj.parity || {}).commitSha, (proj.parity || {}).semver);
+      var cap = proj.capsule || {};
+      var capRes = validateCapsuleDimensions(cap.slot, cap.lastWidth, cap.lastHeight);
+      var hk = proj.hook || { text: '', tags: [], checklist: {} };
+      var hookRes = auditStoreHook(hk.text, hk.tags);
+      var ptRes = summarizePlaytests(proj.playtests || []);
+      var pitchRes = buildCreatorPitch(proj.outreach || {});
+      var d30Res = evaluateDay30(proj.day30 || {});
+
+      var statuses = {
+        parity: parity.ok,
+        repo: Boolean(proj.engine),
+        actions: ci.ok,
+        saves: saveRes.deckSafe,
+        gate: gateRes.ready,
+        licenses: licRes.ok,
+        hotfix: bugRes.ok,
+        capsules: capRes.matches,
+        hook: hookRes.ok && Boolean(hk.trailer5Sec),
+        playtest: ptRes.readyForPublicDemo,
+        outreach: pitchRes.unlocked,
+        day30: d30Res.storeTimersCleared
+      };
+      var engOk = ['parity', 'repo', 'actions', 'saves', 'gate', 'licenses', 'hotfix'].filter(function (k) { return statuses[k]; }).length;
+      var craftOk = ['capsules', 'hook', 'playtest', 'outreach', 'day30'].filter(function (k) { return statuses[k]; }).length;
+      return { statuses: statuses, engOk: engOk, craftOk: craftOk };
+    }
+
+    function buildCloudWorkspaceRow(proj, ownerId) {
+      var id = isUuid(proj.id) ? proj.id : generateUuidV4();
+      var name = String(proj.name || 'Untitled Project').slice(0, 160);
+      var slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120) || 'untitled-project';
+      var engine = ['godot', 'unity', 'unreal', 'web'].indexOf(proj.engine) !== -1 ? proj.engine : 'godot';
+      var counts = computeReadinessCounts(proj);
+      var safePayload = {
+        githubBranch: String(proj.githubBranch || 'main').slice(0, 80),
+        parity: proj.parity,
+        workflowYaml: proj.workflowYaml,
+        saves: proj.saves,
+        gate: proj.gate,
+        licenses: proj.licenses,
+        bugs: proj.bugs,
+        capsule: {
+          slot: (proj.capsule || {}).slot || 'small_capsule',
+          lastWidth: (proj.capsule || {}).lastWidth || 462,
+          lastHeight: (proj.capsule || {}).lastHeight || 174,
+          dataUrl: ''
+        },
+        hook: proj.hook,
+        playtests: proj.playtests,
+        outreach: proj.outreach,
+        day30: proj.day30
+      };
+      return {
+        id: id,
+        owner_id: ownerId,
+        slug: slug,
+        name: name,
+        engine: engine,
+        github_repo: String(proj.githubRepo || '').slice(0, 200),
+        is_shared_link: Boolean(proj.isSharedLink),
+        share_token: proj.shareToken || null,
+        payload: safePayload,
+        readiness_eng: counts.engOk,
+        readiness_craft: counts.craftOk
+      };
+    }
+
+    var WorkbenchCore = {
+      SUPABASE_CONFIG: SUPABASE_CONFIG,
+      VERIFIED_ACTION_PINS: VERIFIED_ACTION_PINS,
+      parseGithubRepoSlug: parseGithubRepoSlug,
+      fetchGithubRepoParity: fetchGithubRepoParity,
+      resolveGithubActionSha: resolveGithubActionSha,
+      buildCloudWorkspaceRow: buildCloudWorkspaceRow,
+      CAPSULE_SPECS: CAPSULE_SPECS,
+      STORE_CHECKLIST_ITEMS: STORE_CHECKLIST_ITEMS,
+      computeSha256Hex: computeSha256Hex,
+      evaluateParity: evaluateParity,
+      generateRepoBootstrap: generateRepoBootstrap,
+      auditAndPinWorkflow: auditAndPinWorkflow,
+      auditSaveAndCloud: auditSaveAndCloud,
+      scanReleaseConfig: scanReleaseConfig,
+      evaluateLicenses: evaluateLicenses,
+      compilePatchNotes: compilePatchNotes,
+      validateCapsuleDimensions: validateCapsuleDimensions,
+      auditStoreHook: auditStoreHook,
+      summarizePlaytests: summarizePlaytests,
+      buildCreatorPitch: buildCreatorPitch,
+      evaluateDay30: evaluateDay30,
+      buildPkZip: buildPkZip
+    };
+
+    window.WorkbenchCore = WorkbenchCore;
+    if (window.__HEADLESS_TEST__) return;
+
+    // Default Project Factory
+    function createSampleProject(id, name, blank) {
+      return {
+        id: isUuid(id) ? id : (generateUuidV4() || ('proj_' + Date.now())),
+        name: name || 'Lanternsmith (Demo Rescue)',
+        engine: 'godot',
+        githubRepo: blank ? '' : 'Krosebrook/krosebrook.github.io',
+        githubBranch: 'main',
+        isSharedLink: false,
+        shareToken: null,
+        parity: {
+          commitSha: blank ? '' : 'a94a8fe5ccb19ba61c4c0873d391e987982fbbd3',
+          semver: blank ? 'v0.1.0' : 'v0.4.2',
+          releaseTag: blank ? 'v0.1.0' : 'v0.4.2',
+          versionJson: blank ? '0.1.0' : '0.4.2',
+          appId: blank ? '' : '2849100',
+          depotId: blank ? '' : '2849101',
+          steamBranch: 'beta',
+          binaryName: blank ? '' : 'lanternsmith-win64-v0.4.2.zip',
+          binarySha256: blank ? '' : '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'
+        },
+        workflowYaml: [
+          'name: Build and Release Gate',
+          'on:',
+          '  push:',
+          '    branches: [main]',
+          'jobs:',
+          '  verify:',
+          '    runs-on: ubuntu-latest',
+          '    steps:',
+          '      - uses: actions/checkout@v4',
+          '      - uses: actions/setup-node@v4',
+          '      - uses: actions/upload-artifact@v4',
+          '        with:',
+          '          name: release-bundle',
+          '          path: dist/',
+          '      - uses: softprops/action-gh-release@v2'
+        ].join('\n'),
+        saves: {
+          schemaVersion: 2,
+          savePattern: 'saves/*.sav',
+          configFilename: 'video_settings.cfg',
+          configInSaveDir: false,
+          atomicWrite: true
+        },
+        gate: {
+          checks: blank ? [false, false, false, false, false, false] : [true, true, true, true, true, true],
+          configSnippet: blank ? '' : 'export const TELEMETRY_URL = "https://telemetry.lanternsmith.example/v1/events";\nexport const GOD_MODE = false;'
+        },
+        licenses: blank ? [] : [
+          { name: 'JetBrainsMono-Regular.ttf', kind: 'Font', author: 'JetBrains', license: 'OFL-1.1', cleared: true },
+          { name: 'forge_ambient_loop.ogg', kind: 'Music', author: 'In-House Studio Recording', license: 'Original Studio Master (Content-ID Safe)', cleared: true },
+          { name: 'crt_scanline.gdshader', kind: 'Shader', author: 'Godot Shaders CC0', license: 'CC0-1.0', cleared: true }
+        ],
+        bugs: blank ? [] : [
+          { id: 'b1', severity: 'P0', title: 'Save slot 2 softlock when exiting forge mid-craft', fixed: true },
+          { id: 'b2', severity: 'P1', title: 'Gamepad D-pad focus lost on ultrawide 21:9 pause menu', fixed: true },
+          { id: 'b3', severity: 'P2', title: 'Copper lantern oil burn rate 8% fast in Act 2', fixed: false }
+        ],
+        capsule: {
+          slot: 'small_capsule',
+          lastWidth: 462,
+          lastHeight: 174,
+          dataUrl: ''
+        },
+        hook: {
+          text: blank ? '' : 'A tactical roguelike deckbuilder where you rewire enemy circuit boards mid-turn to hijack their attacks.',
+          tags: blank ? ['', '', '', '', ''] : ['Roguelike Deckbuilder', 'Turn-Based Tactics', 'Deckbuilding', 'Tactical RPG', 'Replay Value'],
+          trailer5Sec: !blank,
+          checklist: blank ? {} : { c1: true, c2: true, c3: true, c4: true, c6: true, c7: true, c8: true, c9: true, c10: true, c11: true, c12: true, c13: true, c14: true, c16: true, c17: true, c20: true }
+        },
+        playtests: blank ? [] : [
+          { tester: 'ColdTester_01', minutes: 34, category: 'Onboarding / UI Misread', note: 'Missed rotate-wire keybind tooltip on Turn 2' },
+          { tester: 'ColdTester_02', minutes: 48, category: 'Core Loop Click', note: 'Replayed Act 1 boss twice immediately' },
+          { tester: 'ColdTester_03', minutes: 42, category: 'Onboarding / UI Misread', note: 'Tried dragging wire from output port instead of input' },
+          { tester: 'ColdTester_04', minutes: 55, category: 'Core Loop Click', note: 'Clicked wishlist button on demo exit screen' },
+          { tester: 'ColdTester_05', minutes: 29, category: 'Pacing Drop', note: 'Shop screen text slightly dense at 720p' }
+        ],
+        outreach: {
+          creatorName: blank ? '' : 'Olexa',
+          recentVideo: blank ? '' : 'StarVaders tactical deckbuilder breakdown',
+          gameTitle: blank ? '' : 'Lanternsmith',
+          genreHook: blank ? '' : 'tactical circuit-hijack deckbuilder',
+          compGame: blank ? '' : 'Into the Breach',
+          mechanicSixWords: blank ? '' : 'mid-turn enemy circuit board rewiring',
+          steamKey: blank ? '' : 'LNTN-4829-PLAY-DEMO',
+          steamUrl: blank ? '' : 'https://store.steampowered.com/app/2849100',
+          pressKitUrl: blank ? '' : 'https://lanternsmith.example/press',
+          customDomain: !blank,
+          gifUnder5Mb: !blank
+        },
+        day30: {
+          steamDirectDate: '2026-11-20',
+          pageLiveDate: '2026-12-10',
+          evalDate: '2026-12-29',
+          wishlists14d: blank ? 0 : 1240,
+          totalWishlists: blank ? 0 : 1680,
+          medianPlaytimeMin: blank ? 0 : 42,
+          forceShip: false
+        }
+      };
+    }
+
+    var SESSION_DRAFT_KEY = 'krosebrook.ship_workbench.ephemeral_draft.v2';
+    var SESSION_AUTH_KEY = 'krosebrook.ship_workbench.supabase_auth.v2';
+    var ramGithubPat = '';
+    var liveGithubWorkflows = [];
+    var cloudSyncTimer = null;
+
+    var cloudState = {
+      drawerOpen: false,
+      reachable: false,
+      syncStatus: 'Connecting to Supabase Cloud (us-west-2)...',
+      lastSyncedAt: '',
+      user: null,
+      accessToken: '',
+      refreshToken: '',
+      otpEmailPending: '',
+      snapshots: [],
+      sharedReadOnlyBanner: ''
+    };
+
+    var state = loadInitialDraftState();
+
+    function loadInitialDraftState() {
+      try {
+        var raw = sessionStorage.getItem(SESSION_DRAFT_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        // Ephemeral fallback when sessionStorage is restricted
+      }
+      var initial = createSampleProject(generateUuidV4(), 'Lanternsmith (Demo Rescue)', false);
+      return {
+        activeProjectId: initial.id,
+        activeTool: 'parity',
+        pillarFilter: 'all',
+        projects: [initial]
+      };
+    }
+
+    function cacheSessionDraft() {
+      try {
+        sessionStorage.setItem(SESSION_DRAFT_KEY, JSON.stringify(state));
+      } catch (err) {}
+    }
+
+    function saveAuthSession(sess) {
+      cloudState.accessToken = sess ? (sess.access_token || '') : '';
+      cloudState.refreshToken = sess ? (sess.refresh_token || '') : '';
+      cloudState.user = sess ? (sess.user || null) : null;
+      try {
+        if (sess && sess.access_token) {
+          sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({
+            access_token: sess.access_token,
+            refresh_token: sess.refresh_token || '',
+            user: sess.user || null
+          }));
+        } else {
+          sessionStorage.removeItem(SESSION_AUTH_KEY);
+        }
+      } catch (err) {}
+    }
+
+    function readCachedAuthSession() {
+      try {
+        var raw = sessionStorage.getItem(SESSION_AUTH_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function hydrateProjectFromCloudRow(row) {
+      var base = createSampleProject(row.id, row.name, true);
+      var p = row.payload || {};
+      base.id = row.id;
+      base.name = row.name || base.name;
+      base.engine = row.engine || base.engine;
+      base.githubRepo = row.github_repo || '';
+      base.githubBranch = p.githubBranch || 'main';
+      base.isSharedLink = Boolean(row.is_shared_link);
+      base.shareToken = row.share_token || null;
+      if (p.parity) base.parity = Object.assign(base.parity, p.parity);
+      if (typeof p.workflowYaml === 'string') base.workflowYaml = p.workflowYaml;
+      if (p.saves) base.saves = Object.assign(base.saves, p.saves);
+      if (p.gate) base.gate = Object.assign(base.gate, p.gate);
+      if (Array.isArray(p.licenses)) base.licenses = p.licenses;
+      if (Array.isArray(p.bugs)) base.bugs = p.bugs;
+      if (p.capsule) base.capsule = Object.assign(base.capsule, p.capsule);
+      if (p.hook) base.hook = Object.assign(base.hook, p.hook);
+      if (Array.isArray(p.playtests)) base.playtests = p.playtests;
+      if (p.outreach) base.outreach = Object.assign(base.outreach, p.outreach);
+      if (p.day30) base.day30 = Object.assign(base.day30, p.day30);
+      return base;
+    }
+
+    async function supabaseFetch(pathUrl, opts) {
+      var options = opts || {};
+      var headers = Object.assign({
+        'apikey': SUPABASE_CONFIG.publishableKey,
+        'Content-Type': 'application/json'
+      }, options.headers || {});
+      if (cloudState.accessToken && !options.anonOnly) {
+        headers['Authorization'] = 'Bearer ' + cloudState.accessToken;
+      }
+      var res = await fetch(SUPABASE_CONFIG.url + pathUrl, {
+        method: options.method || 'GET',
+        headers: headers,
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+      return res;
+    }
+
+    async function syncActiveProjectToCloud(quiet) {
+      if (!cloudState.user || !cloudState.accessToken) return false;
+      var proj = activeProject();
+      if (!isUuid(proj.id)) proj.id = generateUuidV4();
+      state.activeProjectId = proj.id;
+      var row = buildCloudWorkspaceRow(proj, cloudState.user.id);
+      cloudState.syncStatus = 'Syncing to Supabase Postgres...';
+      renderChrome();
+      try {
+        var res = await supabaseFetch('/rest/v1/' + SUPABASE_CONFIG.workspacesTable + '?on_conflict=id', {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+          body: row
+        });
+        if (!res.ok) {
+          var errData = await res.json().catch(function () { return {}; });
+          throw new Error(errData.message || ('HTTP ' + res.status));
+        }
+        var nowIso = new Date().toISOString().slice(11, 19) + ' UTC';
+        cloudState.lastSyncedAt = nowIso;
+        cloudState.syncStatus = 'Cloud Synced (' + nowIso + ')';
+        cacheSessionDraft();
+        renderChrome();
+        renderCloudDrawer();
+        if (!quiet) showToast('Synced workspace "' + proj.name + '" to Dual-RLS Supabase Postgres.');
+        return true;
+      } catch (err) {
+        cloudState.syncStatus = 'Cloud Sync Error: ' + err.message;
+        renderChrome();
+        renderCloudDrawer();
+        if (!quiet) showToast('Supabase sync failed: ' + err.message);
+        return false;
+      }
+    }
+
+    function saveState() {
+      cacheSessionDraft();
+      if (cloudState.user && cloudState.accessToken) {
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(function () {
+          syncActiveProjectToCloud(true);
+        }, 850);
+      }
+    }
+
+    async function loadCloudWorkspacesAndSnapshots() {
+      if (!cloudState.user || !cloudState.accessToken) return;
+      try {
+        var res = await supabaseFetch('/rest/v1/' + SUPABASE_CONFIG.workspacesTable + '?select=*&order=updated_at.desc');
+        if (res.ok) {
+          var rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            state.projects = rows.map(hydrateProjectFromCloudRow);
+            state.activeProjectId = state.projects[0].id;
+            var ts = new Date().toISOString().slice(11, 19) + ' UTC';
+            cloudState.lastSyncedAt = ts;
+            cloudState.syncStatus = 'Loaded ' + rows.length + ' cloud workspace(s) (' + ts + ')';
+          } else {
+            await syncActiveProjectToCloud(true);
+          }
+        }
+        await refreshCloudSnapshots();
+      } catch (err) {
+        cloudState.syncStatus = 'Cloud load error: ' + err.message;
+      }
+      cacheSessionDraft();
+      renderChrome();
+      renderActivePanel();
+      renderCloudDrawer();
+    }
+
+    async function refreshCloudSnapshots() {
+      if (!cloudState.user || !cloudState.accessToken) return;
+      var proj = activeProject();
+      if (!isUuid(proj.id)) return;
+      try {
+        var res = await supabaseFetch('/rest/v1/' + SUPABASE_CONFIG.snapshotsTable + '?workspace_id=eq.' + encodeURIComponent(proj.id) + '&select=*&order=created_at.desc&limit=8');
+        if (res.ok) {
+          var rows = await res.json();
+          cloudState.snapshots = Array.isArray(rows) ? rows : [];
+        }
+      } catch (err) {}
+    }
+
+    async function recordCloudReleaseSnapshot() {
+      if (!cloudState.user || !cloudState.accessToken) {
+        cloudState.drawerOpen = true;
+        renderCloudDrawer();
+        showToast('Sign in to Supabase Cloud first to record an immutable release snapshot.');
+        return;
+      }
+      var ok = await syncActiveProjectToCloud(true);
+      if (!ok) return;
+      var proj = activeProject();
+      var parityRes = evaluateParity(proj.parity);
+      var counts = computeReadinessCounts(proj);
+      var allPassed = counts.engOk === 7 && counts.craftOk === 5;
+      try {
+        var res = await supabaseFetch('/rest/v1/' + SUPABASE_CONFIG.snapshotsTable, {
+          method: 'POST',
+          headers: { 'Prefer': 'return=representation' },
+          body: {
+            workspace_id: proj.id,
+            owner_id: cloudState.user.id,
+            semver: String(proj.parity.semver || 'v0.1.0').slice(0, 64),
+            commit_sha: String(proj.parity.commitSha || 'unpinned').slice(0, 64),
+            artifact_sha256: String(proj.parity.binarySha256 || '').slice(0, 64),
+            steam_branch: String(proj.parity.steamBranch || 'beta').slice(0, 32),
+            gate_passed: allPassed,
+            manifest: JSON.parse(parityRes.manifestJson)
+          }
+        });
+        if (!res.ok) {
+          var eObj = await res.json().catch(function () { return {}; });
+          throw new Error(eObj.message || ('HTTP ' + res.status));
+        }
+        await refreshCloudSnapshots();
+        renderCloudDrawer();
+        showToast('Recorded immutable release gate snapshot in Supabase Postgres.');
+      } catch (err) {
+        showToast('Snapshot error: ' + err.message);
+      }
+    }
+
+    async function initCloudRuntime() {
+      // 1. Capture OAuth / Magic Link hash callback tokens cleanly (CWE-598 scrub)
+      if (window.location && window.location.hash && window.location.hash.indexOf('access_token=') !== -1) {
+        var hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        var at = hashParams.get('access_token');
+        var rt = hashParams.get('refresh_token');
+        if (at) {
+          cloudState.accessToken = at;
+          cloudState.refreshToken = rt || '';
+          try {
+            window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+          } catch (e) {}
+        }
+      }
+
+      // 2. Ping live Supabase GoTrue settings to verify cloud reachability
+      try {
+        var ping = await supabaseFetch('/auth/v1/settings', { anonOnly: true });
+        if (ping.ok) {
+          cloudState.reachable = true;
+          cloudState.syncStatus = 'Supabase Cloud Online (us-west-2 · Dual-RLS · Sign in to persist)';
+        } else {
+          cloudState.syncStatus = 'Supabase Cloud HTTP ' + ping.status;
+        }
+      } catch (err) {
+        cloudState.reachable = false;
+        cloudState.syncStatus = 'Supabase Cloud Standby (us-west-2 · Dual-RLS)';
+      }
+
+      // 3. Check shared read-only token (?share=...) via security-definer Postgres RPC
+      if (window.location && window.location.search) {
+        var sp = new URLSearchParams(window.location.search);
+        var shareTok = sp.get('share');
+        if (shareTok && shareTok.length >= 16) {
+          try {
+            var sRes = await supabaseFetch('/rest/v1/rpc/' + SUPABASE_CONFIG.sharedRpc, {
+              method: 'POST',
+              anonOnly: true,
+              body: { p_share_token: shareTok }
+            });
+            if (sRes.ok) {
+              var sRows = await sRes.json();
+              if (Array.isArray(sRows) && sRows[0]) {
+                var sharedProj = hydrateProjectFromCloudRow(sRows[0]);
+                sharedProj.id = generateUuidV4();
+                sharedProj.isSharedLink = false;
+                sharedProj.shareToken = null;
+                state.projects.unshift(sharedProj);
+                state.activeProjectId = sharedProj.id;
+                cloudState.sharedReadOnlyBanner = 'Loaded live shared cloud snapshot: ' + sharedProj.name;
+                showToast('Loaded shared cloud workspace "' + sharedProj.name + '" from Supabase.');
+              }
+            }
+          } catch (e2) {}
+        }
+      }
+
+      // 4. Restore or verify authenticated Supabase user session
+      var cached = readCachedAuthSession();
+      if (!cloudState.accessToken && cached && cached.access_token) {
+        cloudState.accessToken = cached.access_token;
+        cloudState.refreshToken = cached.refresh_token || '';
+      }
+      if (cloudState.accessToken) {
+        try {
+          var uRes = await supabaseFetch('/auth/v1/user');
+          if (uRes.ok) {
+            var userObj = await uRes.json();
+            saveAuthSession({ access_token: cloudState.accessToken, refresh_token: cloudState.refreshToken, user: userObj });
+            await loadCloudWorkspacesAndSnapshots();
+          } else if (cloudState.refreshToken) {
+            var refRes = await supabaseFetch('/auth/v1/token?grant_type=refresh_token', {
+              method: 'POST',
+              anonOnly: true,
+              body: { refresh_token: cloudState.refreshToken }
+            });
+            if (refRes.ok) {
+              var refSess = await refRes.json();
+              saveAuthSession(refSess);
+              await loadCloudWorkspacesAndSnapshots();
+            } else {
+              saveAuthSession(null);
+            }
+          } else {
+            saveAuthSession(null);
+          }
+        } catch (err2) {
+          saveAuthSession(null);
+        }
+      }
+
+      renderChrome();
+      renderActivePanel();
+      renderCloudDrawer();
+    }
+
+    function activeProject() {
+      for (var i = 0; i < state.projects.length; i++) {
+        if (state.projects[i].id === state.activeProjectId) return state.projects[i];
+      }
+      return state.projects[0];
+    }
+
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById('toast-region');
+      if (!el) return;
+      el.textContent = msg;
+      el.hidden = false;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.hidden = true;
+      }, 3400);
+    }
+
+    function copyText(txt, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          showToast('Copied ' + label + ' to clipboard.');
+        }).catch(function () {
+          fallbackCopy(txt, label);
+        });
+      } else {
+        fallbackCopy(txt, label);
+      }
+    }
+
+    function fallbackCopy(txt, label) {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied ' + label + ' to clipboard.');
+      } catch (e) {
+        showToast('Select and copy from the preview box.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadBlob(bytesOrText, filename, mime) {
+      var blob = bytesOrText instanceof Uint8Array
+        ? new Blob([bytesOrText], { type: mime || 'application/octet-stream' })
+        : new Blob([String(bytesOrText)], { type: mime || 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function evaluateModuleStatuses(proj) {
+      var parity = evaluateParity(proj.parity);
+      var ci = auditAndPinWorkflow(proj.workflowYaml);
+      var saveRes = auditSaveAndCloud({
+        schemaVersion: proj.saves.schemaVersion,
+        savePattern: proj.saves.savePattern,
+        configFilename: proj.saves.configFilename,
+        configInSaveDir: proj.saves.configInSaveDir,
+        atomicWrite: proj.saves.atomicWrite,
+        engine: proj.engine
+      });
+      var gateRes = scanReleaseConfig(proj.gate.configSnippet, proj.gate.checks);
+      var licRes = evaluateLicenses(proj.licenses);
+      var bugRes = compilePatchNotes(proj.bugs, proj.parity.commitSha, proj.parity.semver);
+      var capRes = validateCapsuleDimensions(proj.capsule.slot, proj.capsule.lastWidth, proj.capsule.lastHeight);
+      var hookRes = auditStoreHook(proj.hook.text, proj.hook.tags);
+      var ptRes = summarizePlaytests(proj.playtests);
+      var pitchRes = buildCreatorPitch(proj.outreach);
+      var d30Res = evaluateDay30(proj.day30);
+
+      return {
+        parity: parity.ok,
+        repo: Boolean(proj.engine),
+        actions: ci.ok,
+        saves: saveRes.deckSafe,
+        gate: gateRes.ready,
+        licenses: licRes.ok,
+        hotfix: bugRes.ok,
+        capsules: capRes.matches,
+        hook: hookRes.ok && Boolean(proj.hook.trailer5Sec),
+        playtest: ptRes.readyForPublicDemo,
+        outreach: pitchRes.unlocked,
+        day30: d30Res.storeTimersCleared
+      };
+    }
+
+    function renderChrome() {
+      var proj = activeProject();
+      var sel = document.getElementById('project-select');
+      if (sel) {
+        sel.innerHTML = state.projects.map(function (p) {
+          return '<option value="' + esc(p.id) + '"' + (p.id === proj.id ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+        }).join('');
+      }
+      var nameIn = document.getElementById('project-name-input');
+      if (nameIn && document.activeElement !== nameIn) {
+        nameIn.value = proj.name;
+      }
+
+      var statuses = evaluateModuleStatuses(proj);
+      var engOk = ['parity', 'repo', 'actions', 'saves', 'gate', 'licenses', 'hotfix'].filter(function (k) { return statuses[k]; }).length;
+      var craftOk = ['capsules', 'hook', 'playtest', 'outreach', 'day30'].filter(function (k) { return statuses[k]; }).length;
+
+      var cloudBtn = document.getElementById('btn-toggle-cloud');
+      if (cloudBtn) {
+        cloudBtn.setAttribute('aria-expanded', String(cloudState.drawerOpen));
+        cloudBtn.textContent = cloudState.user ? ('Cloud: ' + (cloudState.user.email || 'Signed In')) : 'Cloud Sync & Auth';
+      }
+
+      var strip = document.getElementById('readiness-strip');
+      if (strip) {
+        var allReady = (engOk === 7 && craftOk === 5);
+        var cloudBadgeCls = cloudState.user ? (cloudState.syncStatus.indexOf('Error') !== -1 ? 'badge-danger' : 'badge-ok') : 'badge-warn';
+        strip.innerHTML = [
+          '<span class="badge ' + (engOk === 7 ? 'badge-ok' : 'badge-warn') + '">' + (engOk === 7 ? 'PASS' : 'GATE') + ' · Build &amp; Repo Gates: ' + engOk + '/7</span>',
+          '<span class="badge ' + (craftOk === 5 ? 'badge-ok' : 'badge-warn') + '">' + (craftOk === 5 ? 'PASS' : 'PREP') + ' · Storefront &amp; Rescue: ' + craftOk + '/5</span>',
+          '<span class="badge ' + (allReady ? 'badge-ok' : 'badge-warn') + '">Overall Status: ' + (allReady ? 'READY FOR STAGED BETA' : 'ITEMS NEED ATTENTION') + '</span>',
+          '<span class="badge ' + cloudBadgeCls + '">' + esc(cloudState.syncStatus) + '</span>'
+        ].join('');
+      }
+
+      document.querySelectorAll('button[data-action="filter-pillar"]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-pillar') === state.pillarFilter));
+      });
+
+      var tabList = document.getElementById('tool-tab-list');
+      if (tabList) {
+        var visibleTools = TOOL_DEFS.filter(function (t) {
+          return state.pillarFilter === 'all' || t.pillar === state.pillarFilter;
+        });
+        if (!visibleTools.some(function (t) { return t.id === state.activeTool; }) && visibleTools.length > 0) {
+          state.activeTool = visibleTools[0].id;
+        }
+        tabList.innerHTML = visibleTools.map(function (t) {
+          var ok = statuses[t.id];
+          return '<button type="button" role="tab" class="tool-tab" data-action="select-tool" data-tool="' + t.id + '" aria-selected="' + String(t.id === state.activeTool) + '">' +
+            '<span>' + esc(t.title) + '</span>' +
+            '<span class="tool-dot ' + (ok ? 'badge-ok' : 'badge-warn') + '">' + (ok ? 'OK' : 'CHK') + '</span>' +
+          '</button>';
+        }).join('');
+      }
+    }
+
+    function renderCloudDrawer() {
+      var drawer = document.getElementById('cloud-drawer');
+      if (!drawer) return;
+      drawer.hidden = !cloudState.drawerOpen;
+      if (!cloudState.drawerOpen) return;
+
+      var proj = activeProject();
+      if (!cloudState.user) {
+        drawer.innerHTML = [
+          '<div class="panel-header" style="margin-bottom:14px;padding-bottom:10px;">',
+          '<div><h2 style="font-size:1.15rem;margin:0 0 4px;">Supabase Cloud Workspace Authentication (Dual-RLS Postgres 17.6)</h2>',
+          '<p class="panel-sub">Persist multi-device projects, collaborate via live read-only cloud share links, and record immutable SHA-stamped release gate snapshots on <code>bmpqnuaziubpfhkhbqkh</code> (<code>us-west-2</code>).</p></div>',
+          '<button type="button" data-action="toggle-cloud-drawer">Close</button></div>',
+          (cloudState.sharedReadOnlyBanner ? '<p class="finding-item badge-ok" style="margin-bottom:12px;">' + esc(cloudState.sharedReadOnlyBanner) + '</p>' : ''),
+          '<div class="cloud-grid">',
+          '<div class="sub-box" style="margin-bottom:0;"><h3>Email &amp; Password or Google OAuth</h3>',
+          '<div class="field" style="margin-bottom:10px;"><label for="auth-email">Account Email</label><input id="auth-email" type="email" placeholder="builder@studio.com" value="' + esc(cloudState.otpEmailPending) + '"></div>',
+          '<div class="field" style="margin-bottom:12px;"><label for="auth-password">Password (min 6 chars)</label><input id="auth-password" type="password" placeholder="Password"></div>',
+          '<div class="btn-row">',
+          '<button type="button" class="btn-primary" data-action="cloud-signin-password">Sign In</button>',
+          '<button type="button" data-action="cloud-signup-password">Create Account</button>',
+          '<button type="button" data-action="cloud-oauth-google">Continue with Google</button>',
+          '</div></div>',
+          '<div class="sub-box" style="margin-bottom:0;"><h3>Passwordless 8-Digit Email Code</h3>',
+          '<p class="panel-sub" style="margin-bottom:10px;">Works in every browser and preview panel without tab redirects. Enter your email on the left, send an 8-digit code, and verify here.</p>',
+          '<div class="field" style="margin-bottom:12px;"><label for="auth-otp-code">8-Digit Verification Code</label><input class="mono" id="auth-otp-code" type="text" placeholder="12345678"></div>',
+          '<div class="btn-row">',
+          '<button type="button" data-action="cloud-send-otp">Send 8-Digit Code</button>',
+          '<button type="button" class="btn-primary" data-action="cloud-verify-otp">Verify Code &amp; Sync</button>',
+          '</div></div>',
+          '</div>'
+        ].join('');
+        return;
+      }
+
+      var shareUrl = (proj.isSharedLink && proj.shareToken)
+        ? ('https://krosebrook.github.io/ship-workbench/?share=' + encodeURIComponent(proj.shareToken))
+        : '';
+
+      drawer.innerHTML = [
+        '<div class="panel-header" style="margin-bottom:14px;padding-bottom:10px;">',
+        '<div><h2 style="font-size:1.15rem;margin:0 0 4px;">Authenticated Cloud Workspace · ' + esc(cloudState.user.email || cloudState.user.id) + '</h2>',
+        '<p class="panel-sub">Instance: <code>bmpqnuaziubpfhkhbqkh.supabase.co</code> (<code>us-west-2</code>) · Row-Level Security: <code>(select auth.uid()) = owner_id</code> · Active ID: <code>' + esc(proj.id.slice(0, 8)) + '</code></p></div>',
+        '<div class="btn-row">',
+        '<button type="button" class="btn-primary" data-action="cloud-sync-now">Sync Workspace Now</button>',
+        '<button type="button" data-action="cloud-record-snapshot">Record Release Snapshot</button>',
+        '<button type="button" class="btn-danger" data-action="cloud-delete-workspace">Delete Workspace</button>',
+        '<button type="button" data-action="cloud-sign-out">Sign Out</button>',
+        '<button type="button" data-action="toggle-cloud-drawer">Close</button>',
+        '</div></div>',
+        '<div class="cloud-grid">',
+        '<div class="sub-box" style="margin-bottom:0;"><h3>Live Cloud Team / Publisher Share Link</h3>',
+        '<p class="panel-sub" style="margin-bottom:10px;">Generates a capability token backed by <code>public.get_shared_ship_workspace</code> so teammates or publishers can load a read-only live snapshot without exposing other rows.</p>',
+        (shareUrl
+          ? '<input class="mono" type="text" readonly value="' + esc(shareUrl) + '" aria-label="Live cloud share URL" style="margin-bottom:10px;">' +
+            '<div class="btn-row"><button type="button" class="btn-primary" data-action="cloud-copy-share">Copy Share URL</button><button type="button" class="btn-danger" data-action="cloud-revoke-share">Revoke Share Link</button></div>'
+          : '<button type="button" data-action="cloud-enable-share">Enable &amp; Copy Cloud Share Link</button>'),
+        '</div>',
+        '<div class="sub-box" style="margin-bottom:0;"><h3>Immutable Cloud Release Snapshots (' + cloudState.snapshots.length + ')</h3>',
+        (cloudState.snapshots.length === 0
+          ? '<p class="panel-sub">No snapshots recorded for this workspace yet. Click Record Release Snapshot to log a SHA-stamped audit row in Postgres.</p>'
+          : '<div style="max-height:150px;overflow-y:auto;">' + cloudState.snapshots.map(function (sn) {
+              var when = String(sn.created_at || '').slice(0, 16).replace('T', ' ');
+              return '<div class="check-row" style="min-height:36px;padding:6px 4px;justify-content:space-between;">' +
+                '<span class="mono" style="font-size:12px;"><strong>' + esc(sn.semver) + '</strong> · <code>' + esc(String(sn.commit_sha || '').slice(0, 8)) + '</code> · ' + esc(sn.steam_branch) + ' · ' + esc(when) + '</span>' +
+                '<span class="badge ' + (sn.gate_passed ? 'badge-ok' : 'badge-warn') + '">' + (sn.gate_passed ? 'PASS' : 'HOLD') + '</span></div>';
+            }).join('') + '</div>'),
+        '</div>',
+        '</div>'
+      ].join('');
+    }
+
+    function renderActivePanel() {
+      var panel = document.getElementById('active-tool-panel');
+      if (!panel) return;
+      var proj = activeProject();
+      var t = state.activeTool;
+
+      if (t === 'parity') {
+        var res = evaluateParity(proj.parity);
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>Commit SHA, Release Tag &amp; Steam Depot Parity</h2><p class="panel-sub">Verify that the binary archive you upload to Steamworks matches your exact 40-character git commit SHA, semantic version, and staged beta branch before players touch it.</p></div>',
+          '<span class="badge ' + (res.ok ? 'badge-ok' : 'badge-danger') + '">' + (res.ok ? 'PARITY VERIFIED' : res.issues.length + ' MISMATCH(ES)') + '</span></div>',
+          '<div class="sub-box"><h3>Live GitHub Repository Connector (api.github.com)</h3>',
+          '<div class="form-grid" style="margin-bottom:10px;">',
+          '<div class="field"><label for="gh-repo">GitHub Repository (owner/repo)</label><input class="mono" id="gh-repo" type="text" data-bind="githubRepo" value="' + esc(proj.githubRepo || '') + '" placeholder="Krosebrook/loxihart-skills"></div>',
+          '<div class="field"><label for="gh-branch">Target Branch</label><input class="mono" id="gh-branch" type="text" data-bind="githubBranch" value="' + esc(proj.githubBranch || 'main') + '" placeholder="main"></div>',
+          '<div class="field"><label for="gh-ram-pat">Optional Private Repo PAT (RAM-Only, Never Saved)</label><input class="mono" id="gh-ram-pat" type="password" value="' + esc(ramGithubPat) + '" placeholder="ghp_... (kept in memory only)"></div>',
+          '</div>',
+          '<div class="btn-row"><button type="button" class="btn-primary" data-action="pull-github-parity">Pull Live GitHub HEAD, Release Tag &amp; Version</button><button type="button" data-action="cloud-record-snapshot">Record Cloud Release Snapshot</button></div>',
+          '</div>',
+          '<div class="form-grid">',
+          '<div class="field"><label for="p-sha">git rev-parse HEAD (40-char hex)</label><input class="mono" id="p-sha" type="text" data-bind="parity.commitSha" value="' + esc(proj.parity.commitSha) + '" placeholder="40-character commit SHA"></div>',
+          '<div class="field"><label for="p-sem">Semantic Version</label><input class="mono" id="p-sem" type="text" data-bind="parity.semver" value="' + esc(proj.parity.semver) + '" placeholder="v0.4.2"></div>',
+          '<div class="field"><label for="p-tag">GitHub Release Tag</label><input class="mono" id="p-tag" type="text" data-bind="parity.releaseTag" value="' + esc(proj.parity.releaseTag) + '" placeholder="v0.4.2"></div>',
+          '<div class="field"><label for="p-vjson">version.json Build String</label><input class="mono" id="p-vjson" type="text" data-bind="parity.versionJson" value="' + esc(proj.parity.versionJson) + '" placeholder="0.4.2"></div>',
+          '<div class="field"><label for="p-appid">Steam AppID</label><input class="mono" id="p-appid" type="text" data-bind="parity.appId" value="' + esc(proj.parity.appId) + '" placeholder="2849100"></div>',
+          '<div class="field"><label for="p-depotid">Steam DepotID</label><input class="mono" id="p-depotid" type="text" data-bind="parity.depotId" value="' + esc(proj.parity.depotId) + '" placeholder="2849101"></div>',
+          '<div class="field"><label for="p-branch">Steam SetLive Target Branch</label><select id="p-branch" data-bind="parity.steamBranch">',
+          '<option value="beta"' + (proj.parity.steamBranch === 'beta' ? ' selected' : '') + '>beta (Recommended staging branch)</option>',
+          '<option value="playtest"' + (proj.parity.steamBranch === 'playtest' ? ' selected' : '') + '>playtest (Closed tester branch)</option>',
+          '<option value="default"' + (proj.parity.steamBranch === 'default' ? ' selected' : '') + '>default (Live public branch - risky)</option>',
+          '</select></div>',
+          '<div class="field"><label for="p-bhash">Artifact SHA-256 Digest</label><input class="mono" id="p-bhash" type="text" data-bind="parity.binarySha256" value="' + esc(proj.parity.binarySha256) + '" placeholder="64-char hex digest"></div>',
+          '</div>',
+          '<div class="drop-zone">',
+          '<p style="margin:0 0 10px;"><strong>Client-Side Web Crypto Binary SHA-256 Digest:</strong> Choose a build <code>.zip</code>, <code>.pck</code>, or <code>.exe</code> (up to 256 MB) to compute its SHA-256 digest in Web Crypto and sync the verified release manifest directly to your Supabase Cloud workspace.</p>',
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">',
+          '<label class="btn-file" for="binary-hash-input">Hash Local Build File<input type="file" id="binary-hash-input" class="sr-only"></label>',
+          '<button type="button" data-action="hash-sample-bytes">Test With Sample Build Payload</button>',
+          '</div>',
+          (proj.parity.binaryName ? '<p class="kicker" style="margin:8px 0 0;">Last hashed file: ' + esc(proj.parity.binaryName) + '</p>' : ''),
+          '</div>',
+          renderIssuesList(res.issues, 'All commit, tag, version.json, SHA-256, and beta-staging checks match.'),
+          '<div class="split-2">',
+          '<div class="sub-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>steam/app_build.vdf</h3><button type="button" data-action="copy-vdf">Copy VDFs</button></div><pre class="code-out">' + esc(res.appBuildVdf + '\n\n' + res.depotBuildVdf) + '</pre></div>',
+          '<div class="sub-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>release-manifest.sha256.json</h3><button type="button" data-action="copy-manifest">Copy Manifest</button></div><pre class="code-out">' + esc(res.manifestJson) + '</pre></div>',
+          '</div>'
+        ].join('');
+        wireBinaryHasher();
+        return;
+      }
+
+      if (t === 'repo') {
+        var boot = generateRepoBootstrap(proj.engine, proj.name);
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>Engine-Aware GitHub Repo &amp; Git LFS Bootstrapper</h2><p class="panel-sub">Lock binary art, audio, and 3D assets into Git LFS before commit 1 hits GitHub\'s 100 MB ceiling, enforce LF line endings, block postinstall supply-chain scripts, and keep RUNBOOK.md under 120 lines.</p></div>',
+          '<span class="badge badge-ok">LFS + .NPMRC LOCKED</span></div>',
+          '<div class="form-grid">',
+          '<div class="field"><label for="r-engine">Game / App Engine Stack</label><select id="r-engine" data-bind="engine">',
+          '<option value="godot"' + (proj.engine === 'godot' ? ' selected' : '') + '>Godot 4 (.godot, .pck, .gdshader)</option>',
+          '<option value="unity"' + (proj.engine === 'unity' ? ' selected' : '') + '>Unity (Library/, Temp/, UserSettings/)</option>',
+          '<option value="unreal"' + (proj.engine === 'unreal' ? ' selected' : '') + '>Unreal Engine 5 (Binaries/, Intermediate/, Saved/)</option>',
+          '<option value="web"' + (proj.engine === 'web' ? ' selected' : '') + '>Web / Vite / Three.js (node_modules/, dist/)</option>',
+          '</select></div>',
+          '<div class="field"><label>Included in 1-Click Repo ZIP</label><div style="padding-top:10px;font-family:var(--font-mono);font-size:12.5px;color:var(--muted);">.gitignore · .gitattributes · .editorconfig · .npmrc · RUNBOOK.md</div></div>',
+          '</div>',
+          '<div class="split-2">',
+          '<div class="sub-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>.gitattributes (Git LFS Binary Locks)</h3><button type="button" data-action="copy-gitattributes">Copy</button></div><pre class="code-out">' + esc(boot.gitattributes) + '</pre></div>',
+          '<div class="sub-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>.gitignore &amp; .npmrc</h3><button type="button" data-action="copy-gitignore">Copy</button></div><pre class="code-out">' + esc(boot.gitignore + '\n# --- .npmrc ---\n' + boot.npmrc) + '</pre></div>',
+          '</div>',
+          '<div class="sub-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>RUNBOOK.md (' + boot.runbook.split('\n').length + ' lines, under 120-line ceiling)</h3><button type="button" data-action="copy-runbook">Copy Runbook</button></div><pre class="code-out">' + esc(boot.runbook) + '</pre></div>'
+        ].join('');
+        return;
+      }
+
+      if (t === 'actions') {
+        var ciRes = auditAndPinWorkflow(proj.workflowYaml);
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>GitHub Actions 40-Char Commit SHA Pinner &amp; CI Auditor</h2><p class="panel-sub">Mutable tags like @v4 can be moved upstream. Audit workflow YAML for pull_request_target traps and secret dumps, and rewrite known actions to verified 40-character commit SHAs with Dependabot version comments.</p></div>',
+          '<span class="badge ' + (ciRes.ok ? 'badge-ok' : 'badge-warn') + '">' + (ciRes.ok ? '40-CHAR SHAS PINNED' : ciRes.findings.length + ' FINDING(S)') + '</span></div>',
+          '<div class="sub-box"><h3>Live GitHub Workflows &amp; Upstream Action Tag Resolver</h3>',
+          '<div class="form-grid" style="margin-bottom:10px;">',
+          '<div class="field"><label for="gh-wf-repo">GitHub Repository (owner/repo)</label><input class="mono" id="gh-wf-repo" type="text" data-bind="githubRepo" value="' + esc(proj.githubRepo || '') + '" placeholder="Krosebrook/loxihart-skills"></div>',
+          '<div class="field"><label for="gh-wf-branch">Branch</label><input class="mono" id="gh-wf-branch" type="text" data-bind="githubBranch" value="' + esc(proj.githubBranch || 'main') + '" placeholder="main"></div>',
+          '</div>',
+          '<div class="btn-row">',
+          '<button type="button" data-action="list-github-workflows">List Live .github/workflows</button>',
+          '<button type="button" class="btn-primary" data-action="resolve-live-actions">Resolve Unknown Action Tags via GitHub API</button>',
+          '<button type="button" class="btn-primary" data-action="apply-pinned-yaml">Apply 40-Char SHA Pins to Editor</button>',
+          '<button type="button" data-action="load-risky-yaml">Load Risky PR Workflow Sample</button>',
+          '<button type="button" data-action="copy-pinned-yaml">Copy Pinned Workflow</button>',
+          '</div>',
+          (liveGithubWorkflows.length > 0 ? '<div class="btn-row" style="margin-top:10px;"><span class="kicker" style="margin:0;">Load workflow file:</span>' + liveGithubWorkflows.map(function (wf) { return '<button type="button" data-action="load-github-workflow" data-wf-path="' + esc(wf.path) + '">' + esc(wf.name) + '</button>'; }).join('') + '</div>' : ''),
+          '</div>',
+          renderStructuredFindings(ciRes.findings, 'Every external Action is pinned to a 40-character commit SHA with least-privilege permissions.'),
+          '<div class="split-2">',
+          '<div class="sub-box"><h3>Input Workflow (.github/workflows/release-gate.yml)</h3><textarea class="mono" rows="15" data-bind="workflowYaml" aria-label="Input GitHub Actions YAML">' + esc(proj.workflowYaml) + '</textarea></div>',
+          '<div class="sub-box"><h3>Hardened 40-Char SHA Output</h3><pre class="code-out">' + esc(ciRes.pinnedYaml) + '</pre></div>',
+          '</div>'
+        ].join('');
+        return;
+      }
+
+      if (t === 'saves') {
+        var sv = auditSaveAndCloud({
+          schemaVersion: proj.saves.schemaVersion,
+          savePattern: proj.saves.savePattern,
+          configFilename: proj.saves.configFilename,
+          configInSaveDir: proj.saves.configInSaveDir,
+          atomicWrite: proj.saves.atomicWrite,
+          engine: proj.engine
+        });
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>Save-File Schema Migration &amp; Steam Deck Cloud Guard</h2><p class="panel-sub">Prevent the two fastest triggers of Day-2 negative reviews: wiping demo player saves on a hotfix and syncing Desktop 4K display configs onto a 1280x800 Steam Deck.</p></div>',
+          '<span class="badge ' + (sv.deckSafe ? 'badge-ok' : 'badge-danger') + '">' + (sv.deckSafe ? 'CLOUD &amp; ATOMIC SAFE' : 'SAVE CLOBBER RISK') + '</span></div>',
+          '<div class="form-grid">',
+          '<div class="field"><label for="sv-ver">Current Save schema_version (integer)</label><input id="sv-ver" type="number" min="1" max="999" data-bind="saves.schemaVersion" value="' + esc(proj.saves.schemaVersion) + '"></div>',
+          '<div class="field"><label for="sv-pat">Steam Auto-Cloud Include Pattern</label><input class="mono" id="sv-pat" type="text" data-bind="saves.savePattern" value="' + esc(proj.saves.savePattern) + '"></div>',
+          '<div class="field"><label for="sv-cfg">Hardware / Display Config Filename</label><input class="mono" id="sv-cfg" type="text" data-bind="saves.configFilename" value="' + esc(proj.saves.configFilename) + '"></div>',
+          '</div>',
+          '<div class="sub-box">',
+          '<label class="check-row"><input type="checkbox" data-bind-bool="saves.configInSaveDir"' + (proj.saves.configInSaveDir ? ' checked' : '') + '><span>Hardware / resolution config sits inside the same synced Steam Cloud folder (Uncheck to keep device-local)</span></label>',
+          '<label class="check-row"><input type="checkbox" data-bind-bool="saves.atomicWrite"' + (proj.saves.atomicWrite ? ' checked' : '') + '><span>Write saves atomically via <code>.tmp</code> flush + <code>.bak</code> backup + rename (prevents 0-byte crash corruption)</span></label>',
+          '</div>',
+          renderIssuesList(sv.warnings, 'Hardware display settings are isolated from Steam Cloud and atomic temp-file rename is active.'),
+          '<div class="split-2">',
+          '<div class="sub-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>Atomic Save &amp; Upcaster Template</h3><button type="button" data-action="copy-migrator">Copy Code</button></div><pre class="code-out">' + esc(sv.migratorCode) + '</pre></div>',
+          '<div class="sub-box"><h3>Steamworks Auto-Cloud Configuration</h3><pre class="code-out">' + esc(sv.cloudRules) + '</pre></div>',
+          '</div>'
+        ].join('');
+        return;
+      }
+
+      if (t === 'gate') {
+        var gRes = scanReleaseConfig(proj.gate.configSnippet, proj.gate.checks);
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>Pre-Ship Release Gate &amp; Debug / Secret Stripper</h2><p class="panel-sub">Non-compensatory pre-flight veto: passing tests never overrides an exposed API secret, active dev cheat keybind, localhost endpoint, or untested rollback path.</p></div>',
+          '<span class="badge ' + (gRes.ready ? 'badge-ok' : 'badge-danger') + '">' + (gRes.ready ? 'SHIP GATE: READY' : 'SHIP GATE: BLOCKED') + '</span></div>',
+          renderIssuesList(gRes.blockers, 'Zero debug cheats, localhost URLs, or exposed secrets detected; all 6 release checks verified.'),
+          '<div class="split-2">',
+          '<div class="sub-box"><h3>Mandatory Pre-Ship Checks</h3>' +
+            RELEASE_GATE_CHECKS.map(function (label, idx) {
+              return '<label class="check-row"><input type="checkbox" data-gate-idx="' + idx + '"' + (proj.gate.checks[idx] ? ' checked' : '') + '><span>' + esc(label) + '</span></label>';
+            }).join('') +
+          '</div>',
+          '<div class="sub-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>Paste Config / Constants File to Scan</h3><button type="button" data-action="test-dirty-config">Test Leak Sample</button></div>',
+          '<textarea class="mono" rows="11" data-bind="gate.configSnippet" aria-label="Config or bundle snippet to scan for secrets and debug flags" placeholder="Paste env constants, game config, or bundle snippet...">' + esc(proj.gate.configSnippet) + '</textarea></div>',
+          '</div>'
+        ].join('');
+        return;
+      }
+
+      if (t === 'licenses') {
+        var lRes = evaluateLicenses(proj.licenses);
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>Font, Audio &amp; Streamer Content-ID License Ledger</h2><p class="panel-sub">Catch desktop-only font EULAs before embedding .ttf files in binaries, prevent YouTube/Twitch Content-ID mutes on streamer VODs, and generate THIRD_PARTY_NOTICES.txt.</p></div>',
+          '<span class="badge ' + (lRes.ok ? 'badge-ok' : 'badge-danger') + '">' + (lRes.ok ? 'LICENSES CLEARED' : lRes.issues.length + ' RISK(S)') + '</span></div>',
+          renderIssuesList(lRes.issues, 'All listed fonts, audio tracks, and shaders are cleared for binary distribution and streamer VODs.'),
+          '<div class="sub-box"><h3>Add Third-Party or Studio Asset</h3>',
+          '<div class="form-grid">',
+          '<div class="field"><label for="lic-name">Asset Filename</label><input id="lic-name" type="text" placeholder="PixelFont.ttf or boss_theme.ogg"></div>',
+          '<div class="field"><label for="lic-kind">Category</label><select id="lic-kind"><option>Font</option><option>Music</option><option>SFX</option><option>Shader</option><option>Code Library</option></select></div>',
+          '<div class="field"><label for="lic-author">Creator / Holder</label><input id="lic-author" type="text" placeholder="Author or studio"></div>',
+          '<div class="field"><label for="lic-type">License / Content-ID Status</label><select id="lic-type"><option value="OFL-1.1">OFL-1.1 (Embeddable Font)</option><option value="MIT">MIT</option><option value="CC0-1.0">CC0-1.0 Public Domain</option><option value="CC-BY-4.0">CC-BY-4.0 (Attribution Required)</option><option value="Original Studio Master (Content-ID Safe)">Original / Cleared Direct License (Streamer Safe)</option><option value="Desktop-Only EULA">Desktop-Only Font EULA (Blocks Game Binary)</option><option value="Unverified Streamer Track">Unverified Music Pool (Content-ID Mute Risk)</option></select></div>',
+          '</div>',
+          '<button type="button" class="btn-primary" data-action="add-license">+ Add Asset to Ledger</button>',
+          '</div>',
+          '<div class="split-2">',
+          '<div class="sub-box"><h3>Tracked Assets (' + proj.licenses.length + ')</h3>' +
+            (proj.licenses.length === 0 ? '<p class="panel-sub">No assets logged yet.</p>' : proj.licenses.map(function (it, idx) {
+              return '<div class="check-row" style="justify-content:space-between;">' +
+                '<label style="display:flex;gap:8px;align-items:flex-start;"><input type="checkbox" data-lic-toggle="' + idx + '"' + (it.cleared ? ' checked' : '') + '><span><strong>' + esc(it.name) + '</strong> (' + esc(it.kind) + ')<br><span style="font-size:12px;color:var(--muted);">' + esc(it.license) + ' · ' + esc(it.author) + '</span></span></label>' +
+                '<button type="button" data-action="remove-license" data-idx="' + idx + '" aria-label="Remove ' + esc(it.name) + '"><span aria-hidden="true">✕</span></button>' +
+              '</div>';
+            }).join('')) +
+          '</div>',
+          '<div class="sub-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>THIRD_PARTY_NOTICES.txt</h3><button type="button" data-action="copy-notices">Copy</button></div><pre class="code-out">' + esc(lRes.noticesTxt) + '</pre></div>',
+          '</div>'
+        ].join('');
+        return;
+      }
+
+      if (t === 'hotfix') {
+        var hRes = compilePatchNotes(proj.bugs, proj.parity.commitSha, proj.parity.semver);
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>Post-Launch Hotfix Triage &amp; Build-Stamped Patch Notes</h2><p class="panel-sub">Separate P0 crash/save-loss emergencies (stage on beta first) from Week-1 balance batches so rushed Day-1 edits never brick default-branch players.</p></div>',
+          '<span class="badge ' + (hRes.ok ? 'badge-ok' : 'badge-danger') + '">' + (hRes.ok ? '0 OPEN P0 BLOCKERS' : hRes.p0OpenCount + ' OPEN P0 BUG(S)') + '</span></div>',
+          '<div class="sub-box"><div class="form-grid">',
+          '<div class="field"><label for="bug-sev">Severity Lane</label><select id="bug-sev"><option value="P0">P0 - Crash / Save Loss / Softlock (Immediate beta hotfix)</option><option value="P1">P1 - Heavy UX / Progression Friction (48h patch)</option><option value="P2">P2 - Balance / Minor Polish (Week-1 batch)</option></select></div>',
+          '<div class="field"><label for="bug-title">Player-Facing Fix / Issue Summary</label><input id="bug-title" type="text" placeholder="Fixed softlock when remapping controller triggers"></div>',
+          '</div><button type="button" class="btn-primary" data-action="add-bug">+ Log Issue</button></div>',
+          '<div class="split-2">',
+          '<div class="sub-box"><h3>Triage Queue (' + proj.bugs.length + ')</h3>' +
+            (proj.bugs.length === 0 ? '<p class="panel-sub">No issues logged.</p>' : proj.bugs.map(function (b, idx) {
+              return '<div class="check-row" style="justify-content:space-between;">' +
+                '<label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" data-bug-toggle="' + idx + '"' + (b.fixed ? ' checked' : '') + '><span><span class="badge ' + (b.severity === 'P0' ? 'badge-danger' : 'badge-warn') + '">' + esc(b.severity) + '</span> ' + esc(b.title) + '</span></label>' +
+                '<button type="button" data-action="remove-bug" data-idx="' + idx + '" aria-label="Remove issue"><span aria-hidden="true">✕</span></button>' +
+              '</div>';
+            }).join('')) +
+          '</div>',
+          '<div class="sub-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>Steam Event Patch Notes</h3><button type="button" data-action="copy-patch">Copy Notes</button></div><pre class="code-out">' + esc(hRes.patchNotes) + '</pre></div>',
+          '</div>'
+        ].join('');
+        return;
+      }
+
+      if (t === 'capsules') {
+        var cVal = validateCapsuleDimensions(proj.capsule.slot, proj.capsule.lastWidth, proj.capsule.lastHeight);
+        var slotOptions = Object.keys(CAPSULE_SPECS).map(function (k) {
+          var sp = CAPSULE_SPECS[k];
+          return '<option value="' + k + '"' + (proj.capsule.slot === k ? ' selected' : '') + '>' + esc(sp.label) + ' (' + sp.width + ' x ' + sp.height + ')</option>';
+        }).join('');
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>Steamworks Capsule Squint &amp; 860x380 Hero Safe-Zone Lab</h2><p class="panel-sub">Inspect local PNG/JPG artwork against exact 2026 Steamworks dimensions, overlay the centered 860 x 380 Library Hero crop mask, and test grayscale legibility at 184 x 69 and 120 x 45 search-row scale.</p></div>',
+          '<span class="badge ' + (cVal.matches ? 'badge-ok' : 'badge-danger') + '">' + (cVal.matches ? 'EXACT PIXEL MATCH' : 'SIZE MISMATCH') + '</span></div>',
+          '<div class="form-grid">',
+          '<div class="field"><label for="cap-slot">Target Steamworks Asset Slot</label><select id="cap-slot" data-bind="capsule.slot">' + slotOptions + '</select></div>',
+          '<div class="field"><label>Slot Rule</label><div style="padding-top:8px;font-size:13.5px;color:var(--muted);">' + esc(cVal.spec.rule) + '</div></div>',
+          '</div>',
+          '<div class="drop-zone">',
+          '<p style="margin:0 0 10px;"><strong>HTML5 Canvas Pixel &amp; Safe-Zone Inspector:</strong> Load any PNG or JPG artwork to verify dimensions and squint contrast while syncing slot pass status to your cloud workspace, or generate an exact-size test plate.</p>',
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">',
+          '<label class="btn-file" for="capsule-file-input">Inspect Local Capsule Image<input type="file" id="capsule-file-input" class="sr-only" accept="image/png,image/jpeg,image/webp"></label>',
+          '<button type="button" data-action="gen-sample-capsule">Generate Exact-Size Test Plate</button>',
+          '</div>',
+          '<p class="kicker" style="margin:10px 0 0;">' + esc(cVal.message) + '</p>',
+          '</div>',
+          '<div class="sub-box hero-canvas-wrap"><h3>Full Frame &amp; Safe-Zone Overlay Preview</h3><canvas id="capsule-main-canvas" width="690" height="260"></canvas></div>',
+          '<div class="sub-box"><h3>Search &amp; Autocomplete Grayscale Squint Test (Can a stranger read the title in 1 second?)</h3>',
+          '<div class="squint-stage">',
+          '<div class="squint-box"><p class="kicker">184 x 69 px (Search Row · Grayscale)</p><canvas id="squint-184" class="grayscale-preview" width="184" height="69"></canvas></div>',
+          '<div class="squint-box"><p class="kicker">120 x 45 px (Autocomplete · Grayscale)</p><canvas id="squint-120" class="grayscale-preview" width="120" height="45"></canvas></div>',
+          '<div class="squint-box"><p class="kicker">120 x 45 px (Color Reference)</p><canvas id="squint-120-color" width="120" height="45"></canvas></div>',
+          '</div></div>'
+        ].join('');
+        wireCapsuleLab();
+        return;
+      }
+
+      if (t === 'hook') {
+        var hk = auditStoreHook(proj.hook.text, proj.hook.tags);
+        var checkedCount = STORE_CHECKLIST_ITEMS.filter(function (it) { return Boolean(proj.hook.checklist[it.id]); }).length;
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>5-Second Hook, Tag Coherence &amp; 20-Item Storefront Checklist</h2><p class="panel-sub">Strip world-building lore dumps down to [Subgenre] + [Active Player Verb] + [Mechanical Twist], lock five coherent subgenre tags, and track all 20 Steamworks and press kit deliverables.</p></div>',
+          '<span class="badge ' + (hk.ok && checkedCount === 20 ? 'badge-ok' : 'badge-warn') + '">HOOK: ' + (hk.ok ? 'CLEAR' : 'TUNE') + ' · ASSETS: ' + checkedCount + '/20</span></div>',
+          '<div class="sub-box"><div class="field" style="margin-bottom:12px;"><label for="hk-text">Short Description Hook (' + hk.wordCount + '/34 words)</label>',
+          '<textarea id="hk-text" rows="2" data-bind="hook.text" placeholder="A [subgenre] where you [active verb] to [mechanical twist]...">' + esc(proj.hook.text) + '</textarea></div>',
+          '<div class="form-grid">' +
+            [0, 1, 2, 3, 4].map(function (i) {
+              return '<div class="field"><label for="hk-tag-' + i + '">Top Steam Tag #' + (i + 1) + '</label><input id="hk-tag-' + i + '" type="text" data-tag-idx="' + i + '" value="' + esc(proj.hook.tags[i] || '') + '" placeholder="Specific subgenre tag"></div>';
+            }).join('') +
+          '</div>',
+          '<label class="check-row"><input type="checkbox" data-bind-bool="hook.trailer5Sec"' + (proj.hook.trailer5Sec ? ' checked' : '') + '><span>Trailer cuts studio logos and shows active gameplay + HUD inside the first 5 seconds</span></label>',
+          '</div>',
+          renderIssuesList(hk.issues, 'Hook length, concrete verb framing, and 5 specific subgenre tags pass clarity rules.'),
+          '<div class="sub-box"><h3>20-Item Steamworks &amp; Press Kit Completion Ledger (' + checkedCount + '/20)</h3>' +
+            STORE_CHECKLIST_ITEMS.map(function (it) {
+              return '<label class="check-row"><input type="checkbox" data-chk-id="' + it.id + '"' + (proj.hook.checklist[it.id] ? ' checked' : '') + '><span><strong>[' + esc(it.cat) + ']</strong> ' + esc(it.label) + '</span></label>';
+            }).join('') +
+          '</div>'
+        ].join('');
+        return;
+      }
+
+      if (t === 'playtest') {
+        var pt = summarizePlaytests(proj.playtests);
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>Closed Steam Playtest Observation &amp; Friction Logger</h2><p class="panel-sub">Run your 15 to 40 minute vertical slice through Steam Playtest before publishing a public Demo so you never waste your one-time Demo launch notification email on an empty wishlist count.</p></div>',
+          '<span class="badge ' + (pt.readyForPublicDemo ? 'badge-ok' : 'badge-warn') + '">MEDIAN: ' + pt.medianMinutes + ' MIN · ' + pt.count + ' SESSIONS</span></div>',
+          '<div class="sub-box"><div class="form-grid">',
+          '<div class="field"><label for="pt-tester">Tester Handle</label><input id="pt-tester" type="text" placeholder="ColdTester_06"></div>',
+          '<div class="field"><label for="pt-min">Session Length (minutes)</label><input id="pt-min" type="number" min="1" max="600" value="35"></div>',
+          '<div class="field"><label for="pt-cat">Primary Observation</label><select id="pt-cat"><option>Onboarding / UI Misread</option><option>Softlock / Bug</option><option>Pacing Drop</option><option>Core Loop Click</option></select></div>',
+          '<div class="field"><label for="pt-note">Exact Timestamp &amp; Friction Note</label><input id="pt-note" type="text" placeholder="04:15 - Missed crafting exit prompt"></div>',
+          '</div><button type="button" class="btn-primary" data-action="add-playtest">+ Log Playtest Session</button></div>',
+          '<div class="split-2">',
+          '<div class="sub-box"><h3>Telemetry Summary</h3>',
+          '<p><strong>Sessions logged:</strong> ' + pt.count + ' (target 10 unguided recordings)</p>',
+          '<p><strong>Median session length:</strong> ' + pt.medianMinutes + ' minutes (85+ min = diamond tier; under 20 min = onboarding stall)</p>',
+          '<p><strong>Top recurring bottleneck:</strong> ' + esc(pt.topFrictionCategory) + '</p>',
+          '<p><strong>Friday Demo readiness:</strong> ' + (pt.readyForPublicDemo ? 'Ready to graduate slice to a Friday public Steam Demo.' : 'Log at least 5 cold sessions with 20+ min median playtime before flipping public Demo live.') + '</p></div>',
+          '<div class="sub-box"><h3>Recorded Sessions</h3>' +
+            (proj.playtests.length === 0 ? '<p class="panel-sub">No playtest sessions logged yet.</p>' : proj.playtests.map(function (s, idx) {
+              return '<div class="check-row" style="justify-content:space-between;"><span><strong>' + esc(s.tester) + '</strong> · ' + Number(s.minutes) + 'm · <em>' + esc(s.category) + '</em><br><span style="font-size:12.5px;color:var(--muted);">' + esc(s.note) + '</span></span>' +
+                '<button type="button" data-action="remove-playtest" data-idx="' + idx + '" aria-label="Delete session"><span aria-hidden="true">✕</span></button></div>';
+            }).join('')) +
+          '</div></div>'
+        ].join('');
+        return;
+      }
+
+      if (t === 'outreach') {
+        var pr = buildCreatorPitch(proj.outreach);
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>Anti-Spam Creator Fit &amp; 2-Sentence Pitch Gate</h2><p class="panel-sub">Blocks bulk mail-merge spam: you must name a real comparable run on the creator\'s channel and a 6-word mechanical fit before the copy button unlocks.</p></div>',
+          '<span class="badge ' + (pr.unlocked ? 'badge-ok' : 'badge-warn') + '">' + (pr.unlocked ? '2-SENTENCE PITCH UNLOCKED' : '30-SEC FIT CHECK PENDING') + '</span></div>',
+          '<div class="form-grid">',
+          '<div class="field"><label for="cr-name">Creator Handle / Name</label><input id="cr-name" type="text" data-bind="outreach.creatorName" value="' + esc(proj.outreach.creatorName) + '" placeholder="Olexa"></div>',
+          '<div class="field"><label for="cr-vid">Recent Video / Run You Actually Watched</label><input id="cr-vid" type="text" data-bind="outreach.recentVideo" value="' + esc(proj.outreach.recentVideo) + '" placeholder="StarVaders deckbuilder run"></div>',
+          '<div class="field"><label for="cr-game">Your Game Title</label><input id="cr-game" type="text" data-bind="outreach.gameTitle" value="' + esc(proj.outreach.gameTitle) + '"></div>',
+          '<div class="field"><label for="cr-comp">Closest Comparable Title</label><input id="cr-comp" type="text" data-bind="outreach.compGame" value="' + esc(proj.outreach.compGame) + '"></div>',
+          '<div class="field"><label for="cr-hook">Subgenre Descriptor</label><input id="cr-hook" type="text" data-bind="outreach.genreHook" value="' + esc(proj.outreach.genreHook) + '"></div>',
+          '<div class="field"><label for="cr-mech">Concrete Mechanic Tie-In (6 words)</label><input id="cr-mech" type="text" data-bind="outreach.mechanicSixWords" value="' + esc(proj.outreach.mechanicSixWords) + '"></div>',
+          '<div class="field"><label for="cr-key">Live Steam Code</label><input class="mono" id="cr-key" type="text" data-bind="outreach.steamKey" value="' + esc(proj.outreach.steamKey) + '"></div>',
+          '<div class="field"><label for="cr-url">Steam Store URL</label><input id="cr-url" type="url" data-bind="outreach.steamUrl" value="' + esc(proj.outreach.steamUrl) + '"></div>',
+          '<div class="field"><label for="cr-pk">Press Kit URL (60fps B-Roll + Logos)</label><input id="cr-pk" type="url" data-bind="outreach.pressKitUrl" value="' + esc(proj.outreach.pressKitUrl) + '"></div>',
+          '</div>',
+          '<div class="sub-box">',
+          '<label class="check-row"><input type="checkbox" data-bind-bool="outreach.customDomain"' + (proj.outreach.customDomain ? ' checked' : '') + '><span>Sending from a custom studio email domain (zero ZIP attachments)</span></label>',
+          '<label class="check-row"><input type="checkbox" data-bind-bool="outreach.gifUnder5Mb"' + (proj.outreach.gifUnder5Mb ? ' checked' : '') + '><span>Looping gameplay GIF under 5 MB ready to paste directly beneath the code</span></label>',
+          '</div>',
+          renderIssuesList(pr.missing.map(function (m) { return 'Missing personalization gate: ' + m; }), '30-second creator fit verified (' + pr.bodySentenceCount + ' body sentences).'),
+          '<div class="sub-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3>Plain-Text 2-Sentence Pitch</h3>' +
+            '<button type="button" class="btn-primary" data-action="copy-pitch"' + (pr.unlocked ? '' : ' disabled') + '>' + (pr.unlocked ? 'Copy Pitch Email' : 'Complete Fit Checks to Unlock') + '</button></div>' +
+            '<pre class="code-out">' + esc(pr.emailText) + '</pre></div>'
+        ].join('');
+        return;
+      }
+
+      if (t === 'day30') {
+        var d30 = evaluateDay30(proj.day30);
+        panel.innerHTML = [
+          '<div class="panel-header"><div><h2>Day-30 Go or Delay Scoreboard &amp; 2027 Festival Runway</h2><p class="panel-sub">Check hard Steam store timers (30-day Steam Direct wait, 14-day Coming Soon minimum) and match your 14-day wishlist pace against Personalized Calendar and June 2027 Next Fest deadlines.</p></div>',
+          '<span class="badge ' + (d30.storeTimersCleared ? 'badge-ok' : 'badge-warn') + '">' + (d30.storeTimersCleared ? 'STORE TIMERS CLEARED' : 'WAIT TIMER ACTIVE') + '</span></div>',
+          '<div class="form-grid">',
+          '<div class="field"><label for="d-direct">Steam Direct Fee Paid Date</label><input id="d-direct" type="date" data-bind="day30.steamDirectDate" value="' + esc(proj.day30.steamDirectDate) + '"></div>',
+          '<div class="field"><label for="d-page">Coming Soon Page Public Date</label><input id="d-page" type="date" data-bind="day30.pageLiveDate" value="' + esc(proj.day30.pageLiveDate) + '"></div>',
+          '<div class="field"><label for="d-eval">Decision / Check Date</label><input id="d-eval" type="date" data-bind="day30.evalDate" value="' + esc(proj.day30.evalDate) + '"></div>',
+          '<div class="field"><label for="d-wl14">First 14-Day Wishlists (1,008 avg)</label><input id="d-wl14" type="number" min="0" data-bind="day30.wishlists14d" value="' + esc(proj.day30.wishlists14d) + '"></div>',
+          '<div class="field"><label for="d-wltot">Current Total Wishlists (8k-30k Calendar)</label><input id="d-wltot" type="number" min="0" data-bind="day30.totalWishlists" value="' + esc(proj.day30.totalWishlists) + '"></div>',
+          '<div class="field"><label for="d-play">Median Demo Playtime (minutes)</label><input id="d-play" type="number" min="0" data-bind="day30.medianPlaytimeMin" value="' + esc(proj.day30.medianPlaytimeMin) + '"></div>',
+          '</div>',
+          '<div class="sub-box">',
+          '<label class="check-row"><input type="checkbox" data-bind-bool="day30.forceShip"' + (proj.day30.forceShip ? ' checked' : '') + '><span>Zero remaining cash runway (must ship 1.0 as soon as Valve store timers clear)</span></label>',
+          '</div>',
+          '<div class="sub-box"><h3>Decision Rule Verdict: <code>' + esc(d30.tier) + '</code></h3>',
+          '<p>' + esc(d30.headline) + '</p>',
+          '<p class="kicker">Valve Store Timers: Steam Direct 30-day wait (' + (d30.directRemaining === 0 ? 'Cleared' : d30.directRemaining + ' days remaining') + ') · Coming Soon 14-day wait (' + (d30.pageRemaining === 0 ? 'Cleared' : d30.pageRemaining + ' days remaining') + ')</p></div>',
+          '<div class="sub-box"><h3>2027 Festival &amp; Steam Next Fest Countdown (Feb 2027 Next Fest Canceled)</h3>',
+          '<div class="table-scroll"><table><thead><tr><th scope="col">Milestone</th><th scope="col">Cutoff Date</th><th scope="col">Days From Check Date</th></tr></thead><tbody>' +
+            d30.milestones.map(function (m) {
+              return '<tr><td>' + esc(m.name) + '</td><td><code>' + esc(m.date) + '</code></td><td>' + (m.daysLeft >= 0 ? m.daysLeft + ' days' : 'Passed') + '</td></tr>';
+            }).join('') +
+          '</tbody></table></div></div>'
+        ].join('');
+      }
+    }
+
+    function renderIssuesList(issues, passMsg) {
+      if (!issues || issues.length === 0) {
+        return '<ul class="finding-list"><li class="finding-item badge-ok">PASS · ' + esc(passMsg) + '</li></ul>';
+      }
+      return '<ul class="finding-list">' + issues.map(function (msg) {
+        return '<li class="finding-item badge-danger">HOLD · ' + esc(msg) + '</li>';
+      }).join('') + '</ul>';
+    }
+
+    function renderStructuredFindings(findings, passMsg) {
+      if (!findings || findings.length === 0) {
+        return '<ul class="finding-list"><li class="finding-item badge-ok">PASS · ' + esc(passMsg) + '</li></ul>';
+      }
+      return '<ul class="finding-list">' + findings.map(function (f) {
+        var cls = f.severity === 'ERROR' ? 'badge-danger' : 'badge-warn';
+        return '<li class="finding-item ' + cls + '">' + esc(f.severity + ' [' + f.code + '] · ' + f.msg) + '</li>';
+      }).join('') + '</ul>';
+    }
+
+    function setNested(obj, pathStr, val) {
+      var parts = pathStr.split('.');
+      var cur = obj;
+      for (var i = 0; i < parts.length - 1; i++) {
+        cur = cur[parts[i]];
+      }
+      cur[parts[parts.length - 1]] = val;
+    }
+
+    function wireBinaryHasher() {
+      var inp = document.getElementById('binary-hash-input');
+      if (!inp) return;
+      inp.addEventListener('change', function () {
+        var file = inp.files && inp.files[0];
+        if (!file) return;
+        if (file.size > 268435456) {
+          showToast('File exceeds 256 MB single-tab buffer guard; run sha256sum locally for multi-GB depots.');
+          return;
+        }
+        file.arrayBuffer().then(function (buf) {
+          return computeSha256Hex(buf);
+        }).then(function (hex) {
+          var proj = activeProject();
+          proj.parity.binaryName = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+          proj.parity.binarySha256 = hex;
+          saveState();
+          renderChrome();
+          renderActivePanel();
+          showToast('Computed local SHA-256 for ' + file.name);
+        }).catch(function () {
+          showToast('Could not hash local file in this browser context.');
+        });
+      });
+    }
+
+    function drawCapsulePlate(imgOrNull) {
+      var proj = activeProject();
+      var spec = CAPSULE_SPECS[proj.capsule.slot] || CAPSULE_SPECS.header_capsule;
+      var mainC = document.getElementById('capsule-main-canvas');
+      var sq184 = document.getElementById('squint-184');
+      var sq120 = document.getElementById('squint-120');
+      var sq120c = document.getElementById('squint-120-color');
+      if (!mainC || !sq184 || !sq120 || !sq120c) return;
+
+      var srcCanvas = document.createElement('canvas');
+      srcCanvas.width = imgOrNull ? imgOrNull.naturalWidth : spec.width;
+      srcCanvas.height = imgOrNull ? imgOrNull.naturalHeight : spec.height;
+      var sctx = srcCanvas.getContext('2d');
+
+      if (imgOrNull) {
+        sctx.drawImage(imgOrNull, 0, 0);
+      } else {
+        var grad = sctx.createLinearGradient(0, 0, srcCanvas.width, srcCanvas.height);
+        grad.addColorStop(0, '#131922');
+        grad.addColorStop(1, '#2a1f0d');
+        sctx.fillStyle = grad;
+        sctx.fillRect(0, 0, srcCanvas.width, srcCanvas.height);
+        sctx.strokeStyle = '#ffbc00';
+        sctx.lineWidth = Math.max(4, Math.round(srcCanvas.height * 0.02));
+        sctx.strokeRect(12, 12, srcCanvas.width - 24, srcCanvas.height - 24);
+        if (!spec.noText) {
+          sctx.fillStyle = '#f4f0ea';
+          sctx.textAlign = 'center';
+          sctx.textBaseline = 'middle';
+          sctx.font = '700 ' + Math.max(22, Math.round(srcCanvas.height * 0.24)) + 'px sans-serif';
+          sctx.fillText(proj.name.split('(')[0].trim().toUpperCase(), srcCanvas.width / 2, srcCanvas.height / 2);
+        } else {
+          sctx.fillStyle = '#ffbc00';
+          sctx.beginPath();
+          sctx.arc(srcCanvas.width / 2, srcCanvas.height / 2, Math.round(srcCanvas.height * 0.12), 0, Math.PI * 2);
+          sctx.fill();
+        }
+      }
+
+      var maxW = 690;
+      var scale = Math.min(1, maxW / srcCanvas.width);
+      mainC.width = Math.max(180, Math.round(srcCanvas.width * scale));
+      mainC.height = Math.max(70, Math.round(srcCanvas.height * scale));
+      var mctx = mainC.getContext('2d');
+      mctx.drawImage(srcCanvas, 0, 0, mainC.width, mainC.height);
+
+      if (spec.safeZone) {
+        var sx = spec.safeZone.x * (mainC.width / spec.width);
+        var sy = spec.safeZone.y * (mainC.height / spec.height);
+        var sw = spec.safeZone.width * (mainC.width / spec.width);
+        var sh = spec.safeZone.height * (mainC.height / spec.height);
+        mctx.strokeStyle = '#3fb950';
+        mctx.lineWidth = 2;
+        mctx.setLineDash([6, 4]);
+        mctx.strokeRect(sx, sy, sw, sh);
+        mctx.setLineDash([]);
+        mctx.fillStyle = 'rgba(9, 12, 16, 0.82)';
+        mctx.fillRect(sx + 4, sy + 4, 195, 20);
+        mctx.fillStyle = '#8ce99a';
+        mctx.font = '11px monospace';
+        mctx.fillText('860x380 Safe Area (Zero Text)', sx + 8, sy + 18);
+      }
+
+      [sq184, sq120, sq120c].forEach(function (target) {
+        var tctx = target.getContext('2d');
+        tctx.clearRect(0, 0, target.width, target.height);
+        tctx.drawImage(srcCanvas, 0, 0, target.width, target.height);
+      });
+    }
+
+    function wireCapsuleLab() {
+      var proj = activeProject();
+      if (proj.capsule.dataUrl) {
+        var savedImg = new Image();
+        savedImg.onload = function () { drawCapsulePlate(savedImg); };
+        savedImg.src = proj.capsule.dataUrl;
+      } else {
+        var spec = CAPSULE_SPECS[proj.capsule.slot] || CAPSULE_SPECS.header_capsule;
+        proj.capsule.lastWidth = spec.width;
+        proj.capsule.lastHeight = spec.height;
+        drawCapsulePlate(null);
+      }
+
+      var fileIn = document.getElementById('capsule-file-input');
+      if (fileIn) {
+        fileIn.addEventListener('change', function () {
+          var f = fileIn.files && fileIn.files[0];
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+              proj.capsule.lastWidth = img.naturalWidth;
+              proj.capsule.lastHeight = img.naturalHeight;
+              proj.capsule.dataUrl = img.naturalWidth <= 1400 ? String(reader.result) : '';
+              saveState();
+              renderChrome();
+              renderActivePanel();
+              setTimeout(function () { drawCapsulePlate(img); }, 20);
+              showToast('Inspected ' + f.name + ' (' + img.naturalWidth + ' x ' + img.naturalHeight + ' px)');
+            };
+            img.src = String(reader.result);
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+    }
+
+    function exportFullRepoZip() {
+      var proj = activeProject();
+      var slug = proj.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'indie-ship';
+      var parity = evaluateParity(proj.parity);
+      var repo = generateRepoBootstrap(proj.engine, proj.name);
+      var ci = auditAndPinWorkflow(proj.workflowYaml);
+      var sv = auditSaveAndCloud({
+        schemaVersion: proj.saves.schemaVersion,
+        savePattern: proj.saves.savePattern,
+        configFilename: proj.saves.configFilename,
+        configInSaveDir: proj.saves.configInSaveDir,
+        atomicWrite: proj.saves.atomicWrite,
+        engine: proj.engine
+      });
+      var lic = evaluateLicenses(proj.licenses);
+      var patch = compilePatchNotes(proj.bugs, proj.parity.commitSha, proj.parity.semver);
+      var pitch = buildCreatorPitch(proj.outreach);
+
+      var ext = proj.engine === 'godot' ? 'gd' : 'mjs';
+      var zipBytes = buildPkZip([
+        { name: '.gitignore', content: repo.gitignore },
+        { name: '.gitattributes', content: repo.gitattributes },
+        { name: '.editorconfig', content: repo.editorconfig },
+        { name: '.npmrc', content: repo.npmrc },
+        { name: '.github/workflows/release-gate.yml', content: ci.pinnedYaml + '\n' },
+        { name: 'steam/app_build.vdf', content: parity.appBuildVdf + '\n' },
+        { name: 'steam/depot_build.vdf', content: parity.depotBuildVdf + '\n' },
+        { name: 'steam/auto_cloud_rules.txt', content: sv.cloudRules + '\n' },
+        { name: 'src/save/save_migrator.' + ext, content: sv.migratorCode + '\n' },
+        { name: 'THIRD_PARTY_NOTICES.txt', content: lic.noticesTxt },
+        { name: 'RUNBOOK.md', content: repo.runbook },
+        { name: 'marketing/creator_pitch_2sentence.txt', content: pitch.emailText + '\n' },
+        { name: 'marketing/patch_notes_' + normalizeVer(proj.parity.semver) + '.txt', content: patch.patchNotes + '\n' },
+        { name: 'release-manifest.sha256.json', content: parity.manifestJson + '\n' }
+      ]);
+
+      downloadBlob(zipBytes, slug + '-ship-pack.zip', 'application/zip');
+      showToast('Downloaded ' + slug + '-ship-pack.zip (14 verified repo & Steamworks files).');
+    }
+
+    // Event Delegation
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      var act = btn.getAttribute('data-action');
+      var proj = activeProject();
+
+      if (act === 'toggle-cloud-drawer') {
+        cloudState.drawerOpen = !cloudState.drawerOpen;
+        renderChrome();
+        renderCloudDrawer();
+        return;
+      } else if (act === 'cloud-signin-password' || act === 'cloud-signup-password') {
+        var emEl = document.getElementById('auth-email');
+        var pwEl = document.getElementById('auth-password');
+        var email = emEl ? emEl.value.trim() : '';
+        var password = pwEl ? pwEl.value : '';
+        if (!email || password.length < 6) {
+          showToast('Enter a valid email and a password of at least 6 characters.');
+          return;
+        }
+        cloudState.otpEmailPending = email;
+        var ep = act === 'cloud-signup-password' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
+        supabaseFetch(ep, {
+          method: 'POST',
+          anonOnly: true,
+          body: { email: email, password: password }
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); }).then(function (out) {
+          if (!out.ok) {
+            showToast('Auth failed: ' + (out.data.msg || out.data.error_description || out.data.message || 'Check credentials'));
+            return;
+          }
+          if (out.data.access_token) {
+            saveAuthSession(out.data);
+            showToast('Signed in to Supabase Cloud as ' + email);
+            loadCloudWorkspacesAndSnapshots();
+          } else {
+            showToast('Confirmation sent to ' + email + '. Enter the 8-digit code from your email or click the link.');
+          }
+        }).catch(function (err) {
+          showToast('Cloud auth network error: ' + err.message);
+        });
+        return;
+      } else if (act === 'cloud-oauth-google') {
+        var redir = (window.location && /^https?:/.test(window.location.href))
+          ? (window.location.origin + window.location.pathname)
+          : 'https://krosebrook.github.io/ship-workbench/';
+        var oauthUrl = SUPABASE_CONFIG.url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redir);
+        window.location.assign(oauthUrl);
+        return;
+      } else if (act === 'cloud-send-otp') {
+        var emOtp = document.getElementById('auth-email');
+        var emailTarget = emOtp ? emOtp.value.trim() : '';
+        if (!emailTarget) {
+          showToast('Enter your account email first.');
+          return;
+        }
+        cloudState.otpEmailPending = emailTarget;
+        var redirOtp = (window.location && /^https?:/.test(window.location.href))
+          ? (window.location.origin + window.location.pathname)
+          : 'https://krosebrook.github.io/ship-workbench/';
+        supabaseFetch('/auth/v1/otp', {
+          method: 'POST',
+          anonOnly: true,
+          body: { email: emailTarget, create_user: true, options: { emailRedirectTo: redirOtp } }
+        }).then(function (r) {
+          if (!r.ok) return r.json().then(function (d) { throw new Error(d.msg || d.message || ('HTTP ' + r.status)); });
+          showToast('Sent 8-digit verification code to ' + emailTarget + '.');
+        }).catch(function (err) {
+          showToast('OTP request failed: ' + err.message);
+        });
+        return;
+      } else if (act === 'cloud-verify-otp') {
+        var emV = document.getElementById('auth-email');
+        var codeV = document.getElementById('auth-otp-code');
+        var emailVal = (emV && emV.value.trim()) ? emV.value.trim() : cloudState.otpEmailPending;
+        var tokVal = codeV ? codeV.value.trim() : '';
+        if (!emailVal || !tokVal) {
+          showToast('Enter both your email and the 8-digit verification code.');
+          return;
+        }
+        supabaseFetch('/auth/v1/verify', {
+          method: 'POST',
+          anonOnly: true,
+          body: { type: 'email', email: emailVal, token: tokVal }
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); }).then(function (out) {
+          if (!out.ok || !out.data.access_token) {
+            showToast('Code verification failed: ' + (out.data.msg || out.data.message || 'Invalid or expired code'));
+            return;
+          }
+          saveAuthSession(out.data);
+          showToast('Verified and connected to Supabase Cloud.');
+          loadCloudWorkspacesAndSnapshots();
+        }).catch(function (err) {
+          showToast('Verification error: ' + err.message);
+        });
+        return;
+      } else if (act === 'cloud-sync-now') {
+        syncActiveProjectToCloud(false);
+        return;
+      } else if (act === 'cloud-record-snapshot') {
+        recordCloudReleaseSnapshot();
+        return;
+      } else if (act === 'cloud-enable-share') {
+        proj.isSharedLink = true;
+        proj.shareToken = proj.shareToken || generateShareTokenHex();
+        syncActiveProjectToCloud(true).then(function (ok) {
+          if (ok) {
+            var url = 'https://krosebrook.github.io/ship-workbench/?share=' + encodeURIComponent(proj.shareToken);
+            copyText(url, 'live cloud share URL');
+            renderCloudDrawer();
+          }
+        });
+        return;
+      } else if (act === 'cloud-copy-share') {
+        if (proj.shareToken) {
+          copyText('https://krosebrook.github.io/ship-workbench/?share=' + encodeURIComponent(proj.shareToken), 'live cloud share URL');
+        }
+        return;
+      } else if (act === 'cloud-revoke-share') {
+        proj.isSharedLink = false;
+        proj.shareToken = null;
+        syncActiveProjectToCloud(true).then(function () {
+          renderCloudDrawer();
+          showToast('Revoked cloud share link in Supabase Postgres.');
+        });
+        return;
+      } else if (act === 'cloud-delete-workspace') {
+        if (!cloudState.user || !cloudState.accessToken) return;
+        var delId = proj.id;
+        supabaseFetch('/rest/v1/' + SUPABASE_CONFIG.workspacesTable + '?id=eq.' + encodeURIComponent(delId), {
+          method: 'DELETE'
+        }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          state.projects = state.projects.filter(function (p) { return p.id !== delId; });
+          if (state.projects.length === 0) {
+            state.projects.push(createSampleProject(generateUuidV4(), 'Untitled Game 1', true));
+          }
+          state.activeProjectId = state.projects[0].id;
+          saveState();
+          refreshCloudSnapshots();
+          renderChrome();
+          renderActivePanel();
+          renderCloudDrawer();
+          showToast('Deleted workspace from Supabase Postgres.');
+        }).catch(function (err) {
+          showToast('Delete failed: ' + err.message);
+        });
+        return;
+      } else if (act === 'cloud-sign-out') {
+        supabaseFetch('/auth/v1/logout', { method: 'POST' }).catch(function () {});
+        saveAuthSession(null);
+        cloudState.snapshots = [];
+        cloudState.syncStatus = 'Signed out · Supabase Cloud Online (us-west-2)';
+        renderChrome();
+        renderCloudDrawer();
+        showToast('Signed out of Supabase Cloud.');
+        return;
+      } else if (act === 'pull-github-parity') {
+        showToast('Querying live GitHub REST API...');
+        fetchGithubRepoParity(proj.githubRepo, proj.githubBranch, ramGithubPat).then(function (info) {
+          proj.githubRepo = info.repo;
+          proj.githubBranch = info.branch;
+          proj.parity.commitSha = info.commitSha;
+          if (info.releaseTag) {
+            proj.parity.releaseTag = info.releaseTag;
+            proj.parity.semver = info.releaseTag;
+          }
+          if (info.versionJson) {
+            proj.parity.versionJson = info.versionJson;
+          } else if (info.releaseTag) {
+            proj.parity.versionJson = normalizeVer(info.releaseTag);
+          }
+          saveState();
+          renderChrome();
+          renderActivePanel();
+          showToast('Pulled live HEAD ' + info.commitSha.slice(0, 8) + (info.releaseTag ? (' & tag ' + info.releaseTag) : '') + ' from ' + info.repo);
+        }).catch(function (err) {
+          showToast(err.message);
+        });
+        return;
+      } else if (act === 'list-github-workflows') {
+        (async function () {
+          var slugWf = parseGithubRepoSlug(proj.githubRepo);
+          if (!slugWf) {
+            showToast('Enter a valid GitHub owner/repo first.');
+            return;
+          }
+          var brWf = String(proj.githubBranch || 'main').trim() || 'main';
+          var ghApiRoot = 'https://api.github.com';
+          try {
+            var r = await fetch(ghApiRoot + '/repos/' + encodeURIComponent(slugWf.owner) + '/' + encodeURIComponent(slugWf.repo) + '/contents/.github/workflows?ref=' + encodeURIComponent(brWf), {
+              headers: githubHeaders(ramGithubPat)
+            });
+            if (!r.ok) throw new Error('HTTP ' + r.status + ' listing .github/workflows on ' + slugWf.full);
+            var items = await r.json();
+            liveGithubWorkflows = (Array.isArray(items) ? items : []).filter(function (it) {
+              return it && it.type === 'file' && /\.ya?ml$/i.test(it.name);
+            });
+            renderActivePanel();
+            showToast(liveGithubWorkflows.length > 0 ? ('Found ' + liveGithubWorkflows.length + ' live workflow file(s).') : 'No .yml files found in .github/workflows.');
+          } catch (err) {
+            showToast(err.message);
+          }
+        })();
+        return;
+      } else if (act === 'load-github-workflow') {
+        (async function () {
+          var wfPath = btn.getAttribute('data-wf-path');
+          var slugLoad = parseGithubRepoSlug(proj.githubRepo);
+          if (!slugLoad || !wfPath) return;
+          var brLoad = String(proj.githubBranch || 'main').trim() || 'main';
+          var ghApiRoot = 'https://api.github.com';
+          try {
+            var r = await fetch(ghApiRoot + '/repos/' + encodeURIComponent(slugLoad.owner) + '/' + encodeURIComponent(slugLoad.repo) + '/contents/' + wfPath + '?ref=' + encodeURIComponent(brLoad), {
+              headers: githubHeaders(ramGithubPat)
+            });
+            if (!r.ok) throw new Error('HTTP ' + r.status + ' fetching ' + wfPath);
+            var fileObj = await r.json();
+            if (!fileObj || !fileObj.content) throw new Error('Empty workflow payload');
+            proj.workflowYaml = decodeBase64Utf8(fileObj.content);
+            saveState();
+            renderChrome();
+            renderActivePanel();
+            showToast('Loaded live workflow ' + wfPath + ' from ' + slugLoad.full);
+          } catch (err) {
+            showToast(err.message);
+          }
+        })();
+        return;
+      } else if (act === 'resolve-live-actions') {
+        var linesYaml = String(proj.workflowYaml || '').split('\n');
+        var toResolve = [];
+        linesYaml.forEach(function (ln) {
+          var m = ln.match(/^(\s*-\s*uses:\s*|^\s*uses:\s*)([A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+)@([^\s#]+)/);
+          if (m && !/^[0-9a-f]{40}$/.test(m[3]) && !VERIFIED_ACTION_PINS[m[2]]) {
+            toResolve.push({ slug: m[2], ref: m[3] });
+          }
+        });
+        if (toResolve.length === 0) {
+          proj.workflowYaml = auditAndPinWorkflow(proj.workflowYaml).pinnedYaml;
+          saveState();
+          renderChrome();
+          renderActivePanel();
+          showToast('All Action references already matched verified 40-char commit SHAs.');
+          return;
+        }
+        showToast('Resolving ' + toResolve.length + ' upstream Action tag(s) live via GitHub API...');
+        Promise.all(toResolve.map(function (item) {
+          return resolveGithubActionSha(item.slug, item.ref, ramGithubPat);
+        })).then(function (resolvedList) {
+          resolvedList.forEach(function (r) {
+            VERIFIED_ACTION_PINS[r.actionSlug] = { sha: r.sha, tag: r.tag };
+          });
+          proj.workflowYaml = auditAndPinWorkflow(proj.workflowYaml).pinnedYaml;
+          saveState();
+          renderChrome();
+          renderActivePanel();
+          showToast('Resolved and pinned ' + resolvedList.length + ' live GitHub Action SHA(s).');
+        }).catch(function (err) {
+          showToast('Live Action resolution error: ' + err.message);
+        });
+        return;
+      }
+
+      if (act === 'select-tool') {
+        state.activeTool = btn.getAttribute('data-tool') || 'parity';
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (act === 'filter-pillar') {
+        state.pillarFilter = btn.getAttribute('data-pillar') || 'all';
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (act === 'new-project') {
+        var np = createSampleProject(generateUuidV4(), 'Untitled Game ' + (state.projects.length + 1), true);
+        state.projects.push(np);
+        state.activeProjectId = np.id;
+        saveState();
+        renderChrome();
+        renderActivePanel();
+        showToast('Created blank project workspace.');
+      } else if (act === 'reset-demo') {
+        var demo = createSampleProject(proj.id, 'Lanternsmith (Demo Rescue)', false);
+        for (var i = 0; i < state.projects.length; i++) {
+          if (state.projects[i].id === proj.id) state.projects[i] = demo;
+        }
+        saveState();
+        renderChrome();
+        renderActivePanel();
+        showToast('Loaded populated Lanternsmith rescue sample.');
+      } else if (act === 'export-json') {
+        var slug = proj.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'project';
+        downloadBlob(JSON.stringify(proj, null, 2), slug + '-workbench.json', 'application/json');
+        showToast('Exported project JSON snapshot.');
+      } else if (act === 'download-zip') {
+        exportFullRepoZip();
+      } else if (act === 'hash-sample-bytes') {
+        var bytes = new TextEncoder().encode(proj.name + ':' + proj.parity.commitSha + ':' + proj.parity.semver);
+        computeSha256Hex(bytes.buffer).then(function (hex) {
+          proj.parity.binaryName = 'sample-release-bundle.zip (synthetic test)';
+          proj.parity.binarySha256 = hex;
+          saveState();
+          renderChrome();
+          renderActivePanel();
+          showToast('Computed verified Web Crypto SHA-256 digest.');
+        });
+      } else if (act === 'copy-vdf') {
+        var p1 = evaluateParity(proj.parity);
+        copyText(p1.appBuildVdf + '\n\n' + p1.depotBuildVdf, 'Steamworks VDF scripts');
+      } else if (act === 'copy-manifest') {
+        copyText(evaluateParity(proj.parity).manifestJson, 'release-manifest.sha256.json');
+      } else if (act === 'copy-gitattributes') {
+        copyText(generateRepoBootstrap(proj.engine, proj.name).gitattributes, '.gitattributes');
+      } else if (act === 'copy-gitignore') {
+        var b2 = generateRepoBootstrap(proj.engine, proj.name);
+        copyText(b2.gitignore + '\n' + b2.npmrc, '.gitignore and .npmrc');
+      } else if (act === 'copy-runbook') {
+        copyText(generateRepoBootstrap(proj.engine, proj.name).runbook, 'RUNBOOK.md');
+      } else if (act === 'apply-pinned-yaml') {
+        proj.workflowYaml = auditAndPinWorkflow(proj.workflowYaml).pinnedYaml;
+        saveState();
+        renderChrome();
+        renderActivePanel();
+        showToast('Pinned workflow Actions to 40-char commit SHAs.');
+      } else if (act === 'load-risky-yaml') {
+        proj.workflowYaml = [
+          'name: Unsafe PR Target Sample',
+          'on:',
+          '  pull_request_target:',
+          'jobs:',
+          '  check:',
+          '    runs-on: ubuntu-latest',
+          '    steps:',
+          '      - uses: actions/checkout@v4',
+          '        with:',
+          '          ref: ${{ github.event.pull_request.head.sha }}',
+          '      - uses: actions/setup-python@v5',
+          '      - run: echo "${{ toJson(secrets) }}"'
+        ].join('\n');
+        saveState();
+        renderChrome();
+        renderActivePanel();
+        showToast('Loaded unpinned pull_request_target sample.');
+      } else if (act === 'copy-pinned-yaml') {
+        copyText(auditAndPinWorkflow(proj.workflowYaml).pinnedYaml, 'pinned workflow YAML');
+      } else if (act === 'copy-migrator') {
+        var sv2 = auditSaveAndCloud({
+          schemaVersion: proj.saves.schemaVersion,
+          savePattern: proj.saves.savePattern,
+          configFilename: proj.saves.configFilename,
+          configInSaveDir: proj.saves.configInSaveDir,
+          atomicWrite: proj.saves.atomicWrite,
+          engine: proj.engine
+        });
+        copyText(sv2.migratorCode, 'atomic save migrator');
+      } else if (act === 'test-dirty-config') {
+        proj.gate.configSnippet = 'const API = "http://localhost:8787";\nconst GOD_MODE = true;\nconst LEAK = "AIzaSyD12345678901234567890123456789";';
+        saveState();
+        renderChrome();
+        renderActivePanel();
+        showToast('Loaded sample config containing blockers.');
+      } else if (act === 'add-license') {
+        var ln = document.getElementById('lic-name');
+        var lk = document.getElementById('lic-kind');
+        var la = document.getElementById('lic-author');
+        var lt = document.getElementById('lic-type');
+        if (!ln || !ln.value.trim()) {
+          showToast('Enter an asset filename first.');
+          return;
+        }
+        var licVal = lt ? lt.value : 'MIT';
+        var isSafe = !/desktop-only|unverified/i.test(licVal);
+        proj.licenses.push({
+          name: ln.value.trim(),
+          kind: lk ? lk.value : 'Font',
+          author: (la && la.value.trim()) ? la.value.trim() : 'Third-Party Author',
+          license: licVal,
+          cleared: isSafe
+        });
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (act === 'remove-license') {
+        proj.licenses.splice(Number(btn.getAttribute('data-idx')), 1);
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (act === 'copy-notices') {
+        copyText(evaluateLicenses(proj.licenses).noticesTxt, 'THIRD_PARTY_NOTICES.txt');
+      } else if (act === 'add-bug') {
+        var bs = document.getElementById('bug-sev');
+        var bt = document.getElementById('bug-title');
+        if (!bt || !bt.value.trim()) {
+          showToast('Enter a bug or fix summary first.');
+          return;
+        }
+        proj.bugs.push({ id: 'b_' + Date.now(), severity: bs ? bs.value : 'P1', title: bt.value.trim(), fixed: false });
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (act === 'remove-bug') {
+        proj.bugs.splice(Number(btn.getAttribute('data-idx')), 1);
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (act === 'copy-patch') {
+        copyText(compilePatchNotes(proj.bugs, proj.parity.commitSha, proj.parity.semver).patchNotes, 'Steam patch notes');
+      } else if (act === 'gen-sample-capsule') {
+        var sp2 = CAPSULE_SPECS[proj.capsule.slot] || CAPSULE_SPECS.header_capsule;
+        proj.capsule.dataUrl = '';
+        proj.capsule.lastWidth = sp2.width;
+        proj.capsule.lastHeight = sp2.height;
+        saveState();
+        renderChrome();
+        renderActivePanel();
+        showToast('Generated ' + sp2.width + ' x ' + sp2.height + ' test plate.');
+      } else if (act === 'add-playtest') {
+        var ptT = document.getElementById('pt-tester');
+        var ptM = document.getElementById('pt-min');
+        var ptC = document.getElementById('pt-cat');
+        var ptN = document.getElementById('pt-note');
+        proj.playtests.push({
+          tester: (ptT && ptT.value.trim()) ? ptT.value.trim() : ('ColdTester_0' + (proj.playtests.length + 1)),
+          minutes: Number(ptM ? ptM.value : 30) || 30,
+          category: ptC ? ptC.value : 'Onboarding / UI Misread',
+          note: (ptN && ptN.value.trim()) ? ptN.value.trim() : 'First-session observation'
+        });
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (act === 'remove-playtest') {
+        proj.playtests.splice(Number(btn.getAttribute('data-idx')), 1);
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (act === 'copy-pitch') {
+        var pitchOut = buildCreatorPitch(proj.outreach);
+        if (pitchOut.unlocked) copyText(pitchOut.emailText, '2-sentence creator pitch');
+      }
+    });
+
+    document.addEventListener('input', function (e) {
+      var el = e.target;
+      var proj = activeProject();
+      if (el.id === 'gh-ram-pat') {
+        ramGithubPat = el.value || '';
+        return;
+      }
+      if (el.id === 'project-name-input') {
+        proj.name = el.value || 'Untitled Project';
+        saveState();
+        renderChrome();
+        return;
+      }
+      var bind = el.getAttribute('data-bind');
+      if (bind) {
+        setNested(proj, bind, el.type === 'number' ? Number(el.value) : el.value);
+        if (bind === 'capsule.slot') {
+          var sp = CAPSULE_SPECS[proj.capsule.slot] || CAPSULE_SPECS.header_capsule;
+          if (!proj.capsule.dataUrl) {
+            proj.capsule.lastWidth = sp.width;
+            proj.capsule.lastHeight = sp.height;
+          }
+        }
+        saveState();
+        renderChrome();
+        if (el.tagName === 'SELECT' || el.type === 'date' || el.type === 'number') {
+          renderActivePanel();
+        } else {
+          // Live update computed panels without losing cursor position by scheduling non-destructive status refresh
+          clearTimeout(window.__livePanelTimer);
+          window.__livePanelTimer = setTimeout(function () {
+            var activeId = el.id;
+            var selStart = el.selectionStart;
+            var selEnd = el.selectionEnd;
+            renderActivePanel();
+            var restored = activeId ? document.getElementById(activeId) : null;
+            if (restored) {
+              restored.focus();
+              try {
+                if (typeof selStart === 'number') restored.setSelectionRange(selStart, selEnd);
+              } catch (err) {}
+            }
+          }, 260);
+        }
+        return;
+      }
+      if (el.hasAttribute('data-tag-idx')) {
+        proj.hook.tags[Number(el.getAttribute('data-tag-idx'))] = el.value;
+        saveState();
+        renderChrome();
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      var el = e.target;
+      var proj = activeProject();
+      if (el.id === 'project-select') {
+        state.activeProjectId = el.value;
+        cacheSessionDraft();
+        refreshCloudSnapshots().then(function () { renderCloudDrawer(); });
+        renderChrome();
+        renderActivePanel();
+        return;
+      }
+      if (el.id === 'import-json-input') {
+        var f = el.files && el.files[0];
+        if (!f) return;
+        f.text().then(function (txt) {
+          var imported = JSON.parse(txt);
+          if (!imported || !imported.parity || !imported.day30) {
+            showToast('Invalid workbench project JSON schema.');
+            return;
+          }
+          imported.id = generateUuidV4();
+          state.projects.push(imported);
+          state.activeProjectId = imported.id;
+          saveState();
+          renderChrome();
+          renderActivePanel();
+          showToast('Imported project ' + (imported.name || 'snapshot') + '.');
+        }).catch(function () {
+          showToast('Failed to parse JSON file.');
+        });
+        return;
+      }
+      if (el.hasAttribute('data-bind-bool')) {
+        setNested(proj, el.getAttribute('data-bind-bool'), Boolean(el.checked));
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (el.hasAttribute('data-gate-idx')) {
+        proj.gate.checks[Number(el.getAttribute('data-gate-idx'))] = Boolean(el.checked);
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (el.hasAttribute('data-lic-toggle')) {
+        proj.licenses[Number(el.getAttribute('data-lic-toggle'))].cleared = Boolean(el.checked);
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (el.hasAttribute('data-bug-toggle')) {
+        proj.bugs[Number(el.getAttribute('data-bug-toggle'))].fixed = Boolean(el.checked);
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      } else if (el.hasAttribute('data-chk-id')) {
+        proj.hook.checklist[el.getAttribute('data-chk-id')] = Boolean(el.checked);
+        saveState();
+        renderChrome();
+        renderActivePanel();
+      }
+    });
+
+    renderChrome();
+    renderActivePanel();
+    initCloudRuntime();
+  })();
+  </script>
+</body>
+</html>
