@@ -6,8 +6,6 @@
 
 - [Claude Duet 7-Day Starter Runbook](https://krosebrook.github.io/duet.html): Plain-English Day-1 onboarding interview prompt, smart 7-day Pro usage plan, and 31 everyday skills with both auto-updated GitHub marketplace installs (maintained by Kyle) and 1-click browser `.zip` downloads.
 
-- [Indie Ship Workbench](https://krosebrook.github.io/ship-workbench/): Cloud-synced indie game and web release gate workbench backed by Dual-RLS Supabase Postgres and live GitHub REST API verification, covering commit-to-Steam depot SHA parity, engine-aware Git LFS bootstrap, live 40-character GitHub Actions SHA pinning, atomic save migration guards, Steamworks capsule squint previews, Day-30 rescue diagnostics plus 1-click repository `.zip` export.
-
 ## Canonical repositories
 
 - [Loxihart Toolchest (Skill Foundry)](https://github.com/Krosebrook/loxihart-skills): Claude Code plugin marketplace housing 105 first-party skills across six domain plugins (plus 105 GUI-safe portable mirrors).
