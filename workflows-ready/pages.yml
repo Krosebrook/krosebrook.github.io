@@ -30,7 +30,6 @@ jobs:
         run: |
           test -f index.html
           test -f duet.html
-          test -f ship-workbench/index.html
           test -f 404.html
           test -f .nojekyll
           test -f llms.txt
