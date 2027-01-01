@@ -1,0 +1,4 @@
+The games in this folder are free to play here.
+Copyright (c) 2026 Kyle (@Krosebrook). All rights reserved.
+The MIT License at the top of this repository does not cover this folder.
+Libraries and fonts inside the games keep their own licenses, found in each game's licenses, lib or vendor folder.
