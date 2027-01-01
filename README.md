@@ -10,6 +10,7 @@ Source repository for [krosebrook.github.io](https://krosebrook.github.io/), the
 | :--- | :--- |
 | [`/`](https://krosebrook.github.io/) | Main front door: pick your lane (business, everyday AI, or developer tools) without wading through code. |
 | [`/duet.html`](https://krosebrook.github.io/duet.html) | 7-Day Claude Duet Quick-Start guide with 31 one-click starter `.zip` downloads (11 pre-packaged core archives in `/downloads/` plus 20 on-demand browser-built skill ZIPs). |
+| [`/games/`](https://krosebrook.github.io/games/) | Fifteen games that play in the browser with nothing to install. They have [their own license](games/LICENSE.txt), not the MIT License. |
 | [`/llms.txt`](https://krosebrook.github.io/llms.txt) | Clean text index so AI assistants can read the site structure and skill counts accurately. |
 
 ## Is this safe and up to date?
